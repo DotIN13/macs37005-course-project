@@ -1,0 +1,35 @@
+\documentclass[12pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage[style=apa,sorting=nyt]{biblatex}
+\DeclareLanguageMapping{english}{english-apa}
+
+\addbibresource{ref3.bib}
+
+\AtEveryBibitem{%
+  \clearfield{note}%
+}
+
+\title{Literature Review}
+\author{Tianyi Zhang}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Literature Review}
+
+As large language models (LLMs) and autonomous AI agents become increasingly embedded in political communication, journalism, and decision-making, concerns over internal ideological biases have become more than critical. While earlier worries focused on biases at the output level, the growing use of LLMs as zero-shot reasoners and autonomous agents \parencite{wangSurveyLargeLanguage2024} makes hidden biases even more consequential. Undetected ideological slant within a model's internal reasoning could silently skew information prioritization, content generation, or decision pathways. For instance, biases in symbolic concepts like “left” and “right” not only affect outputs, but also propagate into downstream tasks such as misinformation detection \parencite{fengPretrainingDataLanguage2023} and moral reasoning \parencite{ganguliCapacityMoralSelfCorrection2023}, magnifying the stakes of ideological misalignment.
+
+Early research efforts primarily focused on benchmarking human-model alignment: whether LLMs could simulate human ideological distributions or adopt recognizable political personas. Studies such as \textcite{argyleOutOneMany2023} and \textcite{motokiMoreHumanHuman2024} demonstrated that, under appropriate prompting, models could produce partisan outputs mirroring those of real-world human subgroups. Similarly, \textcite{pmlr-v202-aher23a} showed that LLMs could replicate classic patterns in various social science experiments such as Ultimatum Games and Wisdom of Crowds experiments. More recent work, such as \textcite{kimLinearRepresentationsPolitical2025}, revealed that political perspectives are encoded in a linear manner within model activations, and that these perspective corresponds with human ideological divergence in media and political discourse.
+
+However, limited research has investigated how these learned ideological alignments affect model reasoning and decision-making. \textcite{fengPretrainingDataLanguage2023} showed that biases from pretraining can affect downstream task performance, such as over-detecting misinformation from the opposite side. \textcite{guptaBiasRunsDeep2023} further found that even when outputs appear unbiased with the help of balanced training data and RLHF, unobserved internal biases can still distort reasoning, particularly under persona conditioning. These results suggest that evaluating outputs alone is insufficient: understanding and mitigating the internal use of biased knowledge during reasoning remains a question unresolved.
+
+Given these challenges, new methods have been applied to probe and intervene in internal model representations. Linear probing approaches \parencite{kimLinearRepresentationsPolitical2025, liInferenceTimeInterventionEliciting2023} have been used to isolate linear ideological directions within activation spaces. Sparse autoencoders \parencite{hintonReducingDimensionalityData2006} offer another perspective by discovering low-dimensional latent features that could capture complex ideological motifs. Recent methods such as Circuit Tracing \parencite{ameisenCircuitTracingRevealing2025} go even further, reconstructing attribution graphs that map how latent features propagate through layers and shape model decision-making.
+
+Despite these advances, major research gaps remain. First, whether ideological knowledge and bias are transferred across self-identification, persona conditioning and classification tasks is still poorly understood. Additionally, the mechanistic basis of how models operationalize left-right constructs\textemdash whether they treat them as stable symbolic categories or context-sensitive heuristics\textemdash remains unclear. This project seeks to bridge such gaps by evaluating the consistency of model ideological expressions across various task settings, and performing internal probing to investigate whether knowledge is inherently transferred among tasks. It aims to test whether LLMs possess transferable, symbolic understandings of ideology, and understand how these knowledge influence downstream social scientific tasks such as political text generation, ideological bias classification, misinformation detection, and so on.
+
+\printbibliography
+
+\end{document}

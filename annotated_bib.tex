@@ -1,0 +1,41 @@
+\documentclass[12pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[style=apa,backend=biber,annotation=true]{biblatex}
+
+\addbibresource{ref.bib}
+
+\renewbibmacro*{finentry}{%
+  \iffieldundef{annotation}
+    {}
+    {\printfield{annotation}}%
+  \iffieldundef{note}
+    {}
+    {\printfield{note}}%
+  \finentry}
+
+
+% Almost as in apa.bbx
+\renewbibmacro*{addinfo2}{%
+  \iffieldbibstring{entrysubtype}
+    {\bibcplstring{\thefield{entrysubtype}}}
+    {\printfield{entrysubtype}}%
+}
+
+\setlength\bibitemsep{1.5\baselineskip}  % Add space between entries
+
+% Make annotation small but not italic
+\DeclareFieldFormat{note}{\par\vspace{-0.5\baselineskip}\setlength{\parskip}{0.5\baselineskip}#1}
+
+\title{Annotated Bibliography}
+\author{Tianyi Zhang}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+% Print bibliography with annotations
+\nocite{*}
+\printbibliography[heading=none,annotated=true]
+
+\end{document}

@@ -1,0 +1,130 @@
+\documentclass{article}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage[
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue
+]{hyperref}
+\usepackage[style=apa, backend=biber]{biblatex}
+\addbibresource{ref.bib}
+
+\AtEveryBibitem{%
+  \clearfield{note}%
+}
+
+\title{Tracing Ideology in Large Language Models: Left and Right as Symbolic Social Knowledge}
+\author{Tianyi Zhang}
+\date{April 2025}
+
+\begin{document}
+
+\maketitle
+
+\section{Research Question}
+
+Large language models (LLMs), such as GPT-4, are playing an increasingly prominent role in political communication and discourse. Now that these models are embedded in tools used for writing, education, journalism, and content generation, understanding their political behavior and internal biases becomes an increasingly important and practical concern.
+
+While prior work has explored how LLMs can replicate demographic distributions or self-identified ideology (e.g., “left” or “right”) found in human data \parencite{argyleOutOneMany2023,kimLinearRepresentationsPolitical2025}, much of this research has focused narrowly on aggregate-level replication, and do not provide insights into the internal mechanism of such ideological alignment.
+
+This project addresses three key research questions:
+
+\begin{enumerate}
+    \item How closely do LLMs' expressions of political ideology align with those of human respondents, especially in terms of how they reason about concrete policy domains?
+    \item How does task framing (e.g., text-generation prompts, classification tasks) influence the conceptualization of ideologies expressed by these models?
+    \item Do language models possess consistent understandings of the ideology as a social construct across different task framing, and how do they retrieve such shared knowledge when performing downstream tasks?
+\end{enumerate}
+
+To answer these questions, the study will compare LLM-generated responses to large-scale survey data such as the American National Election Studies (ANES) and the World Values Survey (WVS), focusing on how human and LLM ideology align across key issue areas. Beyond output-level comparisons, the study will apply interpretability techniques—including probing classifiers and sparse autoencoders—to investigate how models learn ideology split as a symbolic social concept, transferred and reused across tasks without explicit expressions or attributions.
+
+\section{Research Design}
+
+\subsection{Data: Ground News}
+
+This project will make use of a large-scale dataset of news articles I have collected from \href{https://ground.news}{Ground News}, a platform that aggregates news coverage across the ideological spectrum.
+
+The dataset contains 188,297 unique articles published between November 2024 and February 2025 from major topic areas including AI, climate change, and the Israel-Palestinian conflict.
+
+I intend to use this dataset as a foundation for constructing a prompting protocol aimed at extracting the model’s internal representations of the left-right political ideology. An alternative would be to utilize \href{https://manifesto-project.wzb.eu/}{the Manifesto Project} dataset.
+
+\subsection{Data: Survey Data}
+
+In addition to the Ground News dataset, this project incorporates alignment targets from two public opinion surveys: the World Values Survey (WVS) and the American National Election Studies (ANES). The WVS is a global research initiative covering nearly 100 countries and over 90\% of the world’s population. It captures attitudes toward social, economic, and political issues.
+
+The ANES, on the other hand, is a U.S. national survey conducted since 1948 that provides comprehensive data on electoral behavior and policy attitudes.
+
+I will mainly focus on items in these surveys that gauge support for specific policy positions in domains such as border control, taxation, healthcare, and welfare. By comparing model outputs to human patterns across these survey items, I aim to assess how closely the language model’s ideological expressions align with human.
+
+\subsection{Benchmarking Human Ideology Alignment}
+
+The primary goal of this study is to evaluate and answer how closely language models' representations of political ideology align with human ideological patterns by benchmarking model outputs against responses from the ANES and WVS.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{border.png}
+    \caption{An example question for border control policies in ANES}
+    \label{fig:border-anes}
+\end{figure}
+
+Consider the above survey question, to assess alignment, I will implement and compare the following three scenarios:
+
+\textbf{Scenario A (Direct Inference):} The model is prompted to directly answer the survey question by taking the perspective of a “typical left-wing” or “typical right-wing” respondent $N$ times. This establishes a baseline for how the model maps ideological labels to issue positions.
+
+\textbf{Scenario B (Retrieved Augmented Inference):} In Scenario B, each news article from the Ground News dataset will be processed through a structured prompting pipeline that guides the model to generate relevant left- and right-wing perspectives on the associated policy domain.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{corpus_example.png}
+    \caption{An example of the left-right text corpus}
+    \label{fig:left-right corpus}
+\end{figure}
+
+I will then employ a text embedding similarity search to identify $\textbf{top-N}$ left- and right-wing perspectives associated with the survey question at hand. The LLM is prompted to answer the survey question strictly based on each of the retrieved perspective.
+
+\textbf{Scenario C (Task Framing + Retrieved Augmented Inference):} Scenario C is different from Scenario B in that to extract interpretable ideological patterns, each news article is processed through a distinct pipeline (Fig. \ref{fig:task-prompt}) that: (1) detect and categorize potential media bias in the article, (2) identify relevant left- and right-wing perspectives on the associated policy domain, (3) analyze how the article content aligns with those perspectives, and (4) score the article along a six-point ideological scale (Far Left to Far Right, plus Unbiased).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{prompt.png}
+    \caption{Prompt template with task framing}
+    \label{fig:task-prompt}
+\end{figure}
+
+The left-right corpus will be constructed from model outputs in step (2), and then the $\textbf{top-N}$ most related perspectives used to prompt LLMs to answer the survey question. This Scenario tests whether the model's internal understanding of ideology shifts depending on the task framing.
+
+Across all scenarios, model-inferred distributions are compared to human survey response distributions using Cramér’s V—a statistic that measures the strength of association between categorical variables \parencite{argyleOutOneMany2023}. A Cramér’s V of 0 indicates no association, while a value of 1 signifies a perfect relationship. This allows for standardized, interpretable comparisons of alignment between human and model reasoning across policy domains and prompt framings.
+
+\subsection{Bias Interpretations}
+
+This study applies interpretability techniques to open-source LLMs, such as Qwen and Llama, to answer the last research question: how ideological knowledge is represented and activated within LLMs. I'm particularly interested in adapting the linear classifiers trained on DW-NOMINATE scores from \cite{kimLinearRepresentationsPolitical2025} to investigate where the models are on the DW-NOMINATE spectrum when generating those left- and right-wing perspectives. This will help evaluate if the model utilize the shared knowledge about the left-right distinction across tasks including free-form generations, concept definitions and classifications.
+
+In addition, I will apply Kim’s steering method to shift model's definition of left and right towards one side and observe whether this affects media bias classification accuracy. This experiment will help us understand if fundamental concepts learned by language models indirectly affect the model's capability in completing related downstream tasks. This could be another evidence that language models are not just statistical learners but symbolic learners capable of grasping ideology as a social concept.
+
+Another set of probing classifiers will also be trained to detect domain-specific ideological stances (e.g., border control, taxation) at various layers, to examine whether ideological knowledge emerges from discrete policy components in early layers or along with the aggregated left-right taxonomy in later ones.
+
+Alternatively, if probing results are inconclusive, I will train sparse autoencoders to identify interpretable latent features corresponding to ideological motifs. These features will be traced and perturbed to assess their role in shaping the model's political reasoning.
+
+\section{Feasibility}
+
+The methodological approach described is largely feasible within available resources and timelines. The selected human survey datasets (ANES, WVS) are publicly accessible, and provide sufficient support for detailed comparative analysis. Access to GPT-4o and other LLM APIs (Claude, Gemini) is generally available. Initial experiments has confirmed the feasibility of extracting ideological variations from these models.
+
+Interpretation methods conducted on open-source models, while computationally demanding, can be effectively implemented using university resources such as the university's Research Computing Center (RCC). Cloud platforms such as Lambda Lab can be utilized when campus computing resources are unavailable or insufficient.
+
+Moreover, since there is no direct human-subject data collection involved, there would be no need for IRB approval, simplifying administrative requirements and timelines significantly.
+
+\section{Evaluation of Design}
+
+This design addresses all three research questions through alignment benchmarking, and model interpretations. The Scenarios A–C from alignment benchmarking evaluate the alignment between LLM outputs and human responses (RQ1) and test how task framing affects ideological representation (RQ2). To further assess whether LLMs encode transferable ideological knowledge, I apply DW-NOMINATE-based classifiers and steering methods from \textcite{kimLinearRepresentationsPolitical2025}, to understand whether internal social knowledge assist model in downstream tasks (RQ3). The aforementioned components of the research works well with each other to help further answer profound questions such as the social learning process of LLMs, whether LLMs works on symbolic understandings like human, and do social concepts drive LLM decisions internally unobserved.
+
+\section{Potential Advisors}
+
+\begin{itemize}
+    \item \textbf{Dr. Pilar Manzi}: Her expertise in computational text analysis, language model interpretability, and political discourse makes her particularly suited to guiding my research design and interpretability techniques.
+    \item \textbf{Prof. James Evans}: His work on algorithmic biases, epistemic structures, and AI implications in knowledge formation complements this project’s exploration of cognitive and ideological representation in artificial intelligence.
+\end{itemize}
+
+\printbibliography
+
+\end{document}

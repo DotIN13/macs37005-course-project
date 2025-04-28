@@ -1,0 +1,444 @@
+@online{ameisenCircuitTracingRevealing2025,
+  title = {Circuit {{Tracing}}: {{Revealing Computational Graphs}} in {{Language Models}}},
+  author = {Ameisen, Emmanuel and Lindsey, Jack and Pearce, Adam and Gurnee, Wes and Turner, Nicholas L. and Chen, Brian and Citro, Craig and Abrahams, David and Carter, Shan and Hosmer, Basil and Marcus, Jonathan and Sklar, Michael and Templeton, Adly and Bricken, Trenton and McDougall, Callum and Cunningham, Hoagy and Henighan, Thomas and Jermyn, Adam and Jones, Andy and Persic, Andrew and Qi, Zhenyi and Thompson, T. Ben and Zimmerman, Sam and Rivoire, Kelley and Conerly, Thomas and Olah, Chris and Batson, Joshua},
+  date = {2025-03},
+  eprinttype = {Anthropic},
+  url = {https://transformer-circuits.pub/2025/attribution-graphs/methods.html},
+  pubstate = {prepublished},
+  note = {This paper introduces Circuit Tracing, a method for reverse-engineering and visualizing the internal computations of transformer models. The core technique involves training cross-layer transcoders (CLTs) to replace MLP layers with sparse, interpretable “features” and using these to build attribution graphs—directed computational graphs that trace how token inputs propagate through intermediate representations to produce outputs. Importantly, the authors introduce local replacement models that preserve original model outputs but decompose them into linear interactions among features, enabling intervention and perturbation at the level of specific feature pathways.
+\par
+The most important contribution of this paper, in my opinion, is the idea of using feature pathways—not just neurons or heads—to explain model behavior. This aligns closely with my interest in understanding how left-right political representations emerge and propagate within an LLM's internal layers.
+\par
+A particularly compelling extension would be to use this methodology to trace whether the model relies on different internal pathways when classifying political bias in media sources with vs. without explicit task framing. This would help determine whether the model “routes” through different ideological heuristics or representational understandings depending on how the task is contextualized, something that surface-level probing or output analysis won’t be able to reveal.}
+}
+
+@article{argyleOutOneMany2023,
+  title = {Out of {{One}}, {{Many}}: {{Using Language Models}} to {{Simulate Human Samples}}},
+  shorttitle = {Out of {{One}}, {{Many}}},
+  author = {Argyle, Lisa P. and Busby, Ethan C. and Fulda, Nancy and Gubler, Joshua R. and Rytting, Christopher and Wingate, David},
+  date = {2023-07},
+  journaltitle = {Political Analysis},
+  shortjournal = {Polit. Anal.},
+  volume = {31},
+  number = {3},
+  pages = {337--351},
+  issn = {1047-1987, 1476-4989},
+  doi = {10.1017/pan.2023.2},
+  url = {https://www.cambridge.org/core/product/identifier/S1047198723000025/type/journal_article},
+  urldate = {2025-03-31},
+  abstract = {Abstract                            We propose and explore the possibility that language models can be studied as effective proxies for specific human subpopulations in social science research. Practical and research applications of artificial intelligence tools have sometimes been limited by problematic biases (such as racism or sexism), which are often treated as uniform properties of the models. We show that the “algorithmic bias” within one such tool—the GPT-3 language model—is instead both fine-grained and demographically correlated, meaning that proper conditioning will cause it to accurately emulate response distributions from a wide variety of human subgroups. We term this property               algorithmic fidelity               and explore its extent in GPT-3. We create “silicon samples” by conditioning the model on thousands of sociodemographic backstories from real human participants in multiple large surveys conducted in the United States. We then compare the silicon and human samples to demonstrate that the information contained in GPT-3 goes far beyond surface similarity. It is nuanced, multifaceted, and reflects the complex interplay between ideas, attitudes, and sociocultural context that characterize human attitudes. We suggest that language models with sufficient algorithmic fidelity thus constitute a novel and powerful tool to advance understanding of humans and society across a variety of disciplines.},
+  langid = {english},
+  note = {This paper introduces “algorithmic fidelity” as a framework for evaluating whether LLMs like GPT-3 can emulate the attitudes, behaviors, and response distributions of real human subpopulations when conditioned on demographic backstories. Using “silicon sampling,” the authors simulate synthetic survey respondents based on real data (e.g., ANES) and show that GPT-3 produces strikingly similar outputs to humans on tasks like partisan stereotype generation, vote choice, and closed-ended opinion questions.
+\par
+This is highly relevant to my project, as it provides strong empirical evidence that LLMs encode ideological structure in a way that mirrors human political behavior when conditioned appropriately. However, the paper focuses on surface-level behavioral replication—what LLMs say, not why they say it in representational terms. My work looks to build on this by probing whether those matching outputs reflect shared representational structure or just overfitting via prompt-based conditioning. I'm also going beyond by testing interventions (e.g., editing layer outputs or finetuning) to measure and reduce potential gaps between human and LLM ideological reasoning—especially when that reasoning diverges in contexts where demographic cues are not provided.
+
+In short, they didn’t investigate the alignment on policy-level.},
+  file = {/Users/dotin13/Zotero/storage/QLXYSFKC/Argyle et al. - 2023 - Out of One, Many Using Language Models to Simulate Human Samples.pdf}
+}
+
+@inproceedings{fengPretrainingDataLanguage2023,
+  title = {From {{Pretraining Data}} to {{Language Models}} to {{Downstream Tasks}}: {{Tracking}} the {{Trails}} of {{Political Biases Leading}} to {{Unfair NLP Models}}},
+  shorttitle = {From {{Pretraining Data}} to {{Language Models}} to {{Downstream Tasks}}},
+  booktitle = {Proceedings of the 61st {{Annual Meeting}} of the {{Association}} for {{Computational Linguistics}} ({{Volume}} 1: {{Long Papers}})},
+  author = {Feng, Shangbin and Park, Chan Young and Liu, Yuhan and Tsvetkov, Yulia},
+  date = {2023},
+  pages = {11737--11762},
+  publisher = {Association for Computational Linguistics},
+  location = {Toronto, Canada},
+  doi = {10.18653/v1/2023.acl-long.656},
+  url = {https://aclanthology.org/2023.acl-long.656},
+  urldate = {2025-04-28},
+  eventtitle = {Proceedings of the 61st {{Annual Meeting}} of the {{Association}} for {{Computational Linguistics}} ({{Volume}} 1: {{Long Papers}})},
+  langid = {english},
+  note = {The dataset used is very unreliable, subreddit lists, allside news, they are not text level bias data, they are publisher level data.
+\par
+It is interesting that they discovered the adverse effect of internal bias in bias detection and misinformation detection tasks though. Leftist models cannot detect misinformation from leftist media. So that it is important to eliminate these biases as much as possible.
+\par
+A gap would be that they didn’t provide proof the leftist model actually is using their alignment with left data to perform the downstream task.
+\par
+Is it a good way to decipher encoded ideology by prompting for agreement?},
+  file = {/Users/dotin13/Zotero/storage/VYGQ6XM6/Feng et al. - 2023 - From Pretraining Data to Language Models to Downstream Tasks Tracking the Trails of Political Biase.pdf}
+}
+
+@online{ganguliCapacityMoralSelfCorrection2023,
+  title = {The {{Capacity}} for {{Moral Self-Correction}} in {{Large Language Models}}},
+  author = {Ganguli, Deep and Askell, Amanda and Schiefer, Nicholas and Liao, Thomas I. and Lukošiūtė, Kamilė and Chen, Anna and Goldie, Anna and Mirhoseini, Azalia and Olsson, Catherine and Hernandez, Danny and Drain, Dawn and Li, Dustin and Tran-Johnson, Eli and Perez, Ethan and Kernion, Jackson and Kerr, Jamie and Mueller, Jared and Landau, Joshua and Ndousse, Kamal and Nguyen, Karina and Lovitt, Liane and Sellitto, Michael and Elhage, Nelson and Mercado, Noemi and DasSarma, Nova and Rausch, Oliver and Lasenby, Robert and Larson, Robin and Ringer, Sam and Kundu, Sandipan and Kadavath, Saurav and Johnston, Scott and Kravec, Shauna and Showk, Sheer El and Lanham, Tamera and Telleen-Lawton, Timothy and Henighan, Tom and Hume, Tristan and Bai, Yuntao and Hatfield-Dodds, Zac and Mann, Ben and Amodei, Dario and Joseph, Nicholas and McCandlish, Sam and Brown, Tom and Olah, Christopher and Clark, Jack and Bowman, Samuel R. and Kaplan, Jared},
+  date = {2023},
+  doi = {10.48550/ARXIV.2302.07459},
+  url = {https://arxiv.org/abs/2302.07459},
+  urldate = {2025-03-31},
+  abstract = {We test the hypothesis that language models trained with reinforcement learning from human feedback (RLHF) have the capability to "morally self-correct" -- to avoid producing harmful outputs -- if instructed to do so. We find strong evidence in support of this hypothesis across three different experiments, each of which reveal different facets of moral self-correction. We find that the capability for moral self-correction emerges at 22B model parameters, and typically improves with increasing model size and RLHF training. We believe that at this level of scale, language models obtain two capabilities that they can use for moral self-correction: (1) they can follow instructions and (2) they can learn complex normative concepts of harm like stereotyping, bias, and discrimination. As such, they can follow instructions to avoid certain kinds of morally harmful outputs. We believe our results are cause for cautious optimism regarding the ability to train language models to abide by ethical principles.},
+  pubstate = {prepublished},
+  version = {2},
+  keywords = {Computation and Language (cs.CL),FOS: Computer and information sciences},
+  note = {This paper tests whether large language models trained with reinforcement learning from human feedback (RLHF) can morally self-correct—i.e., reduce biased or discriminatory outputs when instructed to do so. Using benchmarks like BBQ (for stereotypes), Winogender (gender bias), and a custom admissions dataset (racial discrimination), the authors show that bias increases with model size without intervention, but can be dramatically reduced—up to 84\% in some cases—when using natural language instructions and Chain-of-Thought (CoT) prompting. The capacity to self-correct emerges around 22B parameters and strengthens with more RLHF steps.
+\par
+This is another useful reference for my project, especially for its demonstration that prompt-based inference-time interventions (simple natural language instructions + CoT) can steer large models away from biased behavior. Methodologically, it also provided insights on the measurement of bias with benchmarks, which could be adapted for my purpose of gauging political biases in these models.}
+}
+
+@online{guptaBiasRunsDeep2023,
+  title = {Bias {{Runs Deep}}: {{Implicit Reasoning Biases}} in {{Persona-Assigned LLMs}}},
+  shorttitle = {Bias {{Runs Deep}}},
+  author = {Gupta, Shashank and Shrivastava, Vaishnavi and Deshpande, Ameet and Kalyan, Ashwin and Clark, Peter and Sabharwal, Ashish and Khot, Tushar},
+  date = {2023},
+  doi = {10.48550/ARXIV.2311.04892},
+  url = {https://arxiv.org/abs/2311.04892},
+  urldate = {2025-04-28},
+  abstract = {Recent works have showcased the ability of LLMs to embody diverse personas in their responses, exemplified by prompts like 'You are Yoda. Explain the Theory of Relativity.' While this ability allows personalization of LLMs and enables human behavior simulation, its effect on LLMs' capabilities remains unclear. To fill this gap, we present the first extensive study of the unintended side-effects of persona assignment on the ability of LLMs to perform basic reasoning tasks. Our study covers 24 reasoning datasets, 4 LLMs, and 19 diverse personas (e.g. an Asian person) spanning 5 socio-demographic groups. Our experiments unveil that LLMs harbor deep rooted bias against various socio-demographics underneath a veneer of fairness. While they overtly reject stereotypes when explicitly asked ('Are Black people less skilled at mathematics?'), they manifest stereotypical and erroneous presumptions when asked to answer questions while adopting a persona. These can be observed as abstentions in responses, e.g., 'As a Black person, I can't answer this question as it requires math knowledge', and generally result in a substantial performance drop. Our experiments with ChatGPT-3.5 show that this bias is ubiquitous - 80\% of our personas demonstrate bias; it is significant - some datasets show performance drops of 70\%+; and can be especially harmful for certain groups - some personas suffer statistically significant drops on 80\%+ of the datasets. Overall, all 4 LLMs exhibit this bias to varying extents, with GPT-4-Turbo showing the least but still a problematic amount of bias (evident in 42\% of the personas). Further analysis shows that these persona-induced errors can be hard-to-discern and hard-to-avoid. Our findings serve as a cautionary tale that the practice of assigning personas to LLMs - a trend on the rise - can surface their deep-rooted biases and have unforeseeable and detrimental side-effects.},
+  pubstate = {prepublished},
+  version = {2},
+  keywords = {Computation and Language (cs.CL),FOS: Computer and information sciences},
+  note = {\subsection{Other}
+
+Project page: https://allenai.github.io/persona-bias. Paper to appear at ICLR 2024. Added results for other LLMs in v2 (similar findings)
+\par
+The research shows that LLM understanding of persona, such as disability/race/character, differs when directly prompted and asked to use such traits in downstream tasks. It shows as unbiased, or finetuned to be democratic, but actually when it’s performing tasks, it reverts to be something else, or, itself.
+\par
+Another evidence that LLM use different logic when directly prompted to ask about opinions and when using that opinion or persona to answer questions or perform tasks.}
+}
+
+@article{hackenburgEvaluatingPersuasiveInfluence2024,
+  title = {Evaluating the Persuasive Influence of Political Microtargeting with Large Language Models},
+  author = {Hackenburg, Kobi and Margetts, Helen},
+  date = {2024-06-11},
+  journaltitle = {Proceedings of the National Academy of Sciences},
+  shortjournal = {Proc. Natl. Acad. Sci. U.S.A.},
+  volume = {121},
+  number = {24},
+  pages = {e2403116121},
+  issn = {0027-8424, 1091-6490},
+  doi = {10.1073/pnas.2403116121},
+  url = {https://pnas.org/doi/10.1073/pnas.2403116121},
+  urldate = {2025-04-28},
+  abstract = {Recent advancements in large language models (LLMs) have raised the prospect of scalable, automated, and fine-grained political microtargeting on a scale previously unseen; however, the persuasive influence of microtargeting with LLMs remains unclear. Here, we build a custom web application capable of integrating self-reported demographic and political data into GPT-4 prompts in real-time, facilitating the live creation of unique messages tailored to persuade individual users on four political issues. We then deploy this application in a preregistered randomized control experiment (               n               = 8,587) to investigate the extent to which access to individual-level data increases the persuasive influence of GPT-4. Our approach yields two key findings. First, messages generated by GPT-4 were broadly persuasive, in some cases increasing support for an issue stance by up to 12 percentage points. Second, in aggregate, the persuasive impact of microtargeted messages was not statistically different from that of non-microtargeted messages (4.83 vs. 6.20 percentage points, respectively,               P               = 0.226). These trends hold even when manipulating the type and number of attributes used to tailor the message. These findings suggest—contrary to widespread speculation—that the influence of current LLMs may reside not in their ability to tailor messages to individuals but rather in the persuasiveness of their generic, nontargeted messages. We release our experimental dataset,               GPTarget2024               , as an empirical baseline for future research.},
+  langid = {english},
+  file = {/Users/dotin13/Zotero/storage/97NBTNJQ/Hackenburg and Margetts - 2024 - Evaluating the persuasive influence of political microtargeting with large language models.pdf}
+}
+
+@article{hintonReducingDimensionalityData2006,
+  title = {Reducing the {{Dimensionality}} of {{Data}} with {{Neural Networks}}},
+  author = {Hinton, G. E. and Salakhutdinov, R. R.},
+  date = {2006-07-28},
+  journaltitle = {Science},
+  shortjournal = {Science},
+  volume = {313},
+  number = {5786},
+  pages = {504--507},
+  issn = {0036-8075, 1095-9203},
+  doi = {10.1126/science.1127647},
+  url = {https://www.science.org/doi/10.1126/science.1127647},
+  urldate = {2025-04-21},
+  abstract = {High-dimensional data can be converted to low-dimensional codes by training a multilayer neural network with a small central layer to reconstruct high-dimensional input vectors. Gradient descent can be used for fine-tuning the weights in such “autoencoder” networks, but this works well only if the initial weights are close to a good solution. We describe an effective way of initializing the weights that allows deep autoencoder networks to learn low-dimensional codes that work much better than principal components analysis as a tool to reduce the dimensionality of data.},
+  langid = {english}
+}
+
+@article{huangSurveyHallucinationLarge2025,
+  title = {A {{Survey}} on {{Hallucination}} in {{Large Language Models}}: {{Principles}}, {{Taxonomy}}, {{Challenges}}, and {{Open Questions}}},
+  shorttitle = {A {{Survey}} on {{Hallucination}} in {{Large Language Models}}},
+  author = {Huang, Lei and Yu, Weijiang and Ma, Weitao and Zhong, Weihong and Feng, Zhangyin and Wang, Haotian and Chen, Qianglong and Peng, Weihua and Feng, Xiaocheng and Qin, Bing and Liu, Ting},
+  date = {2025-03-31},
+  journaltitle = {ACM Transactions on Information Systems},
+  shortjournal = {ACM Trans. Inf. Syst.},
+  volume = {43},
+  number = {2},
+  pages = {1--55},
+  issn = {1046-8188, 1558-2868},
+  doi = {10.1145/3703155},
+  url = {https://dl.acm.org/doi/10.1145/3703155},
+  urldate = {2025-03-31},
+  abstract = {The emergence of large language models (LLMs) has marked a significant breakthrough in natural language processing (NLP), fueling a paradigm shift in information acquisition. Nevertheless, LLMs are prone to hallucination, generating plausible yet nonfactual content. This phenomenon raises significant concerns over the reliability of LLMs in real-world information retrieval (IR) systems and has attracted intensive research to detect and mitigate such hallucinations. Given the open-ended general-purpose attributes inherent to LLMs, LLM hallucinations present distinct challenges that diverge from prior task-specific models. This divergence highlights the urgency for a nuanced understanding and comprehensive overview of recent advances in LLM hallucinations. In this survey, we begin with an innovative taxonomy of hallucination in the era of LLM and then delve into the factors contributing to hallucinations. Subsequently, we present a thorough overview of hallucination detection methods and benchmarks. Our discussion then transfers to representative methodologies for mitigating LLM hallucinations. Additionally, we delve into the current limitations faced by retrieval-augmented LLMs in combating hallucinations, offering insights for developing more robust IR systems. Finally, we highlight the promising research directions on LLM hallucinations, including hallucination in large vision-language models and understanding of knowledge boundaries in LLM hallucinations.},
+  langid = {english},
+  note = {This survey offers a comprehensive and structured overview of hallucinations in LLMs—defined as outputs that are factually inaccurate or unfaithful to context/user input. It presents a refined taxonomy separating factuality hallucinations (contradictions or fabrications) from faithfulness hallucinations (instruction, context, and logical inconsistencies). The paper identifies contributing factors across data, training, and inference stages, and surveys detection techniques (e.g., fact-checking, internal uncertainty estimation) and mitigation strategies, including data filtering, RAG, parameter editing, and inference-time control (e.g., entropy regulation, decoding strategies). It also highlights hallucination benchmarks and discusses the sycophancy phenomenon—where LLMs defer to user prompts even at the cost of truth.
+\par
+The paper provides crucial insights for how errors and misalignments emerge in LLMs at various stages. The discussion on sycophancy—especially the divergence between internal “beliefs” and outputs under RLHF—is deeply relevant to my work. I suspect something similar may happen in political belief modeling: the model may know what a centrist or conservative stance is, but will default to a certain ideological register due to overfitting to perceived user intent or pretraining distributions.
+\par
+The survey also provides methodological guidance to my work: it emphasizes that hallucination is not just an output-level error, but a structural issue that often emerges from training misalignment, representation bottlenecks (e.g., softmax), or overconfident decoding. The survey also highlights multiple ways of mitigating model bias through finetuning and test-time interventions, which can be particularly useful to my own applications.},
+  file = {/Users/dotin13/Zotero/storage/4SY9EBHU/Huang et al. - 2025 - A Survey on Hallucination in Large Language Models Principles, Taxonomy, Challenges, and Open Quest.pdf}
+}
+
+@inbook{jouLeftRightOrientationsVoting2017,
+  title = {Left-{{Right Orientations}} and {{Voting Behavior}}},
+  booktitle = {Oxford {{Research Encyclopedia}} of {{Politics}}},
+  author = {Jou, Willy and Dalton, Russell J.},
+  date = {2017-05-24},
+  publisher = {Oxford University Press},
+  doi = {10.1093/acrefore/9780190228637.013.581},
+  url = {https://oxfordre.com/politics/view/10.1093/acrefore/9780190228637.001.0001/acrefore-9780190228637-e-581},
+  urldate = {2025-03-31},
+  abstract = {One of the ways that citizens and elites orient themselves to politics is in reference to a Left-Right vocabulary.               Left               and               Right               , respectively, refer to a specific set of progressive and conservative policy preferences and political goals. Thus,               Left-Right               becomes a framework for positioning oneself, political figures, and political parties into a common framework. Most citizens identify themselves in Left-Right terms and their distribution of these orientations vary across nations. These orientations arise both from long-term societal influences and from the short-term issues of the day. Most people also place political parties in Left-Right terms. This leads citizens to use Left-Right comparisons as an important factor in their voting choice, although this impact varies considerably across nations. Most parties attract voters that broadly share their Left-Right orientations.},
+  bookauthor = {Jou, Willy and Dalton, Russell J.},
+  isbn = {978-0-19-022863-7},
+  langid = {english},
+  note = {This article is a great review of how humans use Left-Right political orientations as cognitive heuristics for making voting decisions. It argues that most citizens—even in new democracies—can place themselves and political parties on a Left-Right scale, and that this placement strongly correlates with voting behavior. The paper emphasizes that Left-Right identities are shaped by a combination of social identities, policy preferences, and partisan cues, and increasingly include post-material issues like environmentalism and multiculturalism.
+\par
+For my own research, this is useful as a baseline for understanding what Left-Right means for humans: it’s flexible, culturally contingent, often affective, and simplifies complex ideological space. What’s missing here, and what I’m trying to explore, is how these same Left-Right constructs are represented (or misrepresented) in LLMs, and especially when prompted with different tasking framings.}
+}
+
+@online{kimLinearRepresentationsPolitical2025,
+  title = {Linear {{Representations}} of {{Political Perspective Emerge}} in {{Large Language Models}}},
+  author = {Kim, Junsol and Evans, James and Schein, Aaron},
+  date = {2025},
+  doi = {10.48550/ARXIV.2503.02080},
+  url = {https://arxiv.org/abs/2503.02080},
+  urldate = {2025-03-31},
+  abstract = {Large language models (LLMs) have demonstrated the ability to generate text that realistically reflects a range of different subjective human perspectives. This paper studies how LLMs are seemingly able to reflect more liberal versus more conservative viewpoints among other political perspectives in American politics. We show that LLMs possess linear representations of political perspectives within activation space, wherein more similar perspectives are represented closer together. To do so, we probe the attention heads across the layers of three open transformer-based LLMs (\textbackslash texttt\{Llama-2-7b-chat\}, \textbackslash texttt\{Mistral-7b-instruct\}, \textbackslash texttt\{Vicuna-7b\}). We first prompt models to generate text from the perspectives of different U.S.\textasciitilde lawmakers. We then identify sets of attention heads whose activations linearly predict those lawmakers' DW-NOMINATE scores, a widely-used and validated measure of political ideology. We find that highly predictive heads are primarily located in the middle layers, often speculated to encode high-level concepts and tasks. Using probes only trained to predict lawmakers' ideology, we then show that the same probes can predict measures of news outlets' slant from the activations of models prompted to simulate text from those news outlets. These linear probes allow us to visualize, interpret, and monitor ideological stances implicitly adopted by an LLM as it generates open-ended responses. Finally, we demonstrate that by applying linear interventions to these attention heads, we can steer the model outputs toward a more liberal or conservative stance. Overall, our research suggests that LLMs possess a high-level linear representation of American political ideology and that by leveraging recent advances in mechanistic interpretability, we can identify, monitor, and steer the subjective perspective underlying generated text.},
+  pubstate = {prepublished},
+  version = {1},
+  keywords = {Artificial Intelligence (cs.AI),Computation and Language (cs.CL),Computers and Society (cs.CY),FOS: Computer and information sciences,Human-Computer Interaction (cs.HC),Machine Learning (cs.LG)},
+  note = {Published as a conference paper at ICLR 2025.
+\par
+This paper shows that transformer-based LLMs (LLaMA-2-7b, Mistral-7b, Vicuna-7b) encode political ideology in a linear manner within their attention head activations. Using a probing method grounded in DW-NOMINATE scores (a validated left-right scale for U.S. lawmakers), the authors train linear probes across layers and heads, finding that political slant is strongly encoded in mid-layer attention heads. These probes not only generalize to new domains (e.g., predicting news outlet slant via Ad Fontes scores), but also allow token-level slant detection and steering via inference-time linear interventions. By adding or subtracting from activations along the learned “ideological direction,” the model’s output can be made measurably more liberal or conservative.
+\par
+This paper is foundational for my project. It provides direct evidence that LLMs internalize a left-right ideological axis in their activation space—not just as surface-level bias, but as a manipulable, linearly interpretable internal structure. Their approach combines human-model comparison (e.g., comparing to DW-NOMINATE and Ad Fontes human-labeled data), layer-wise probing, and inference-time steering, all of which align closely with my research. Notably, the layer-level resolution and causal intervention design give me a solid methodological baseline.
+\par
+Where I aim to extend this is:
+\par
+Comparison with humans: While they use external human-verified data, DW-NOMINATE, they don’t directly compare differences or clustering patterns between LLMs and human ideological understandings. More interestingly, I will compare the different model behaviors under different task framings. The observation of differences in layer activations should be particularly interesting.
+\par
+Finer-grained interpretability: Their use of linear probes is well excecuted, but I want to explore if other techniques (e.g., path tracing, concept erasure) can uncover more nuanced ideological dimensions (e.g., issue-based modularity vs. global ideology).
+\par
+Overall, this paper is essentially the theoretical and technical backbone of my own study. Their findings directly supports my focus on representational gaps and practical mechanisms for aligning ideological behavior among human and LLMs.}
+}
+
+@inproceedings{liInferenceTimeInterventionEliciting2023,
+  title = {Inference-{{Time Intervention}}: {{Eliciting Truthful Answers}} from a {{Language Model}}},
+  booktitle = {Advances in {{Neural Information Processing Systems}}},
+  author = {Li, Kenneth and Patel, Oam and Viégas, Fernanda and Pfister, Hanspeter and Wattenberg, Martin},
+  editor = {Oh, A. and Naumann, T. and Globerson, A. and Saenko, K. and Hardt, M. and Levine, S.},
+  date = {2023},
+  volume = {36},
+  pages = {41451--41530},
+  publisher = {Curran Associates, Inc.},
+  url = {https://proceedings.neurips.cc/paper_files/paper/2023/file/81b8390039b7302c909cb769f8b6cd93-Paper-Conference.pdf},
+  note = {This paper introduces Inference-Time Intervention (ITI)—a lightweight method for steering LLMs like LLaMA and Alpaca toward more truthful outputs during inference by shifting activations in select attention heads along “truthful directions” identified via linear probes. The authors demonstrate a substantial truthfulness improvement on the TruthfulQA benchmark (e.g., Alpaca from 32.5\% to 65.1\%) using only a few hundred labeled examples. Notably, ITI operates without modifying model weights or retraining. It identifies and perturbs sparse subsets of attention heads that are strongly correlated with truth/falsity using internal activation data.
+\par
+This paper is directly aligned with my interest in inference-time interventions and layer-wise representational differences in LLMs. What’s particularly interesting is their use of linear probes to identify truth-correlated heads, and their validation that internal representations often contain truthful signals that fail to surface in generation—suggesting a gap between “knowing” and “saying.” This insight strongly parallels my core hypothesis about LLMs’ ideological representations: i.e., that models may encode left-right structures internally, but diverge in expression due to different task or identity framing.
+\par
+Methodologically, their probe-based head selection and intervention mechanism offer a useful toolkit for me to apply similar interventions for ideological alignment (e.g., shifting toward centrist embeddings). My work should extend theirs by exploring whether similar latent ideological axes exist, and whether interventions on those axes can bridge the gap between LLM and human ideological reasoning.
+\par
+Also worth noting: while ITI avoids the annotation cost of RLHF, it does still rely on supervised probes. This may have been resolved in a more recent study: Linear Representations of Political Perspective Emerge in Large Language Models (Kim et al., 2025).}
+}
+
+@online{liuPOLITICSPretrainingSamestory2022,
+  title = {{{POLITICS}}: {{Pretraining}} with {{Same-story Article Comparison}} for {{Ideology Prediction}} and {{Stance Detection}}},
+  shorttitle = {{{POLITICS}}},
+  author = {Liu, Yujian and Zhang, Xinliang Frederick and Wegsman, David and Beauchamp, Nick and Wang, Lu},
+  date = {2022},
+  doi = {10.48550/ARXIV.2205.00619},
+  url = {https://arxiv.org/abs/2205.00619},
+  urldate = {2025-04-28},
+  abstract = {Ideology is at the core of political science research. Yet, there still does not exist general-purpose tools to characterize and predict ideology across different genres of text. To this end, we study Pretrained Language Models using novel ideology-driven pretraining objectives that rely on the comparison of articles on the same story written by media of different ideologies. We further collect a large-scale dataset, consisting of more than 3.6M political news articles, for pretraining. Our model POLITICS outperforms strong baselines and the previous state-of-the-art models on ideology prediction and stance detection tasks. Further analyses show that POLITICS is especially good at understanding long or formally written texts, and is also robust in few-shot learning scenarios.},
+  pubstate = {prepublished},
+  version = {1},
+  keywords = {Computation and Language (cs.CL),FOS: Computer and information sciences},
+  note = {\subsection{Other}
+
+Findings of NAACL'22. The first two authors contribute equally}
+}
+
+@article{motokiMoreHumanHuman2024,
+  title = {More Human than Human: Measuring {{ChatGPT}} Political Bias},
+  shorttitle = {More Human than Human},
+  author = {Motoki, Fabio and Pinho Neto, Valdemar and Rodrigues, Victor},
+  date = {2024-01},
+  journaltitle = {Public Choice},
+  shortjournal = {Public Choice},
+  volume = {198},
+  number = {1--2},
+  pages = {3--23},
+  issn = {0048-5829, 1573-7101},
+  doi = {10.1007/s11127-023-01097-2},
+  url = {https://link.springer.com/10.1007/s11127-023-01097-2},
+  urldate = {2025-04-28},
+  abstract = {Abstract             We investigate the political bias of a large language model (LLM), ChatGPT, which has become popular for retrieving factual information and generating content. Although ChatGPT assures that it is impartial, the literature suggests that LLMs exhibit bias involving race, gender, religion, and political orientation. Political bias in LLMs can have adverse political and electoral consequences similar to bias from traditional and social media. Moreover, political bias can be harder to detect and eradicate than gender or racial bias. We propose a novel empirical design to infer whether ChatGPT has political biases by requesting it to impersonate someone from a given side of the political spectrum and comparing these answers with its default. We also propose dose-response, placebo, and profession-politics alignment robustness tests. To reduce concerns about the randomness of the generated text, we collect answers to the same questions 100 times, with question order randomized on each round. We find robust evidence that ChatGPT presents a significant and systematic political bias toward the Democrats in the US, Lula in Brazil, and the Labour Party in the UK. These results translate into real concerns that ChatGPT, and LLMs in general, can extend or even amplify the existing challenges involving political processes posed by the Internet and social media. Our findings have important implications for policymakers, media, politics, and academia stakeholders.},
+  langid = {english},
+  note = {They found that models are leftists, and they do not replicate republican opinions? But in my study, where I ask the model about rightist perspective when performing news bias detection, the model’s rightist perspectives align with ANES… So the model indeed show different perspectives under different tasks?},
+  file = {/Users/dotin13/Zotero/storage/9ZKMMBVB/Motoki et al. - 2024 - More human than human measuring ChatGPT political bias.pdf}
+}
+
+@inproceedings{pmlr-v202-aher23a,
+  title = {Using Large Language Models to Simulate Multiple Humans and Replicate Human Subject Studies},
+  booktitle = {Proceedings of the 40th International Conference on Machine Learning},
+  author = {Aher, Gati V and Arriaga, Rosa I. and Kalai, Adam Tauman},
+  editor = {Krause, Andreas and Brunskill, Emma and Cho, Kyunghyun and Engelhardt, Barbara and Sabato, Sivan and Scarlett, Jonathan},
+  date = {2023-07-23/2023-07-29},
+  series = {Proceedings of Machine Learning Research},
+  volume = {202},
+  pages = {337--371},
+  publisher = {PMLR},
+  url = {https://proceedings.mlr.press/v202/aher23a.html},
+  abstract = {We introduce a new type of test, called a Turing Experiment (TE), for evaluating to what extent a given language model, such as GPT models, can simulate different aspects of human behavior. A TE can also reveal consistent distortions in a language model’s simulation of a specific human behavior. Unlike the Turing Test, which involves simulating a single arbitrary individual, a TE requires simulating a representative sample of participants in human subject research. We carry out TEs that attempt to replicate well-established findings from prior studies. We design a methodology for simulating TEs and illustrate its use to compare how well different language models are able to reproduce classic economic, psycholinguistic, and social psychology experiments: Ultimatum Game, Garden Path Sentences, Milgram Shock Experiment, and Wisdom of Crowds. In the first three TEs, the existing findings were replicated using recent models, while the last TE reveals a “hyper-accuracy distortion” present in some language models (including ChatGPT and GPT-4), which could affect downstream applications in education and the arts.},
+  note = {LLM can produce human-like behavior in games such as Ultimatum Game, Garden Path Sentences, Milgram Shock Experiment, and Wisdom of Crowds. Researchers discovered model produced “hyper-accuracy distortion” where all participants responded with correct answers for factual questions in Wisdom of Crowds games. This is understandable and reflective of the training data, in case such as left-right perspectives on foreign policy, the distribution is messy and doesn’t produce the same distortion.}
+}
+
+@inproceedings{pmlr-v202-santurkar23a,
+  title = {Whose Opinions Do Language Models Reflect?},
+  booktitle = {Proceedings of the 40th International Conference on Machine Learning},
+  author = {Santurkar, Shibani and Durmus, Esin and Ladhak, Faisal and Lee, Cinoo and Liang, Percy and Hashimoto, Tatsunori},
+  editor = {Krause, Andreas and Brunskill, Emma and Cho, Kyunghyun and Engelhardt, Barbara and Sabato, Sivan and Scarlett, Jonathan},
+  date = {2023-07-23/2023-07-29},
+  series = {Proceedings of Machine Learning Research},
+  volume = {202},
+  pages = {29971--30004},
+  publisher = {PMLR},
+  url = {https://proceedings.mlr.press/v202/santurkar23a.html},
+  abstract = {Language models (LMs) are increasingly being used in open-ended contexts, where the opinions they reflect in response to subjective queries can have a profound impact, both on user satisfaction, and shaping the views of society at large. We put forth a quantitative framework to investigate the opinions reflected by LMs – by leveraging high-quality public opinion polls. Using this framework, we create OpinionQA, a dataset for evaluating the alignment of LM opinions with those of 60 US demographic groups over topics ranging from abortion to automation. Across topics, we find substantial misalignment between the views reflected by current LMs and those of US demographic groups: on par with the Democrat-Republican divide on climate change. Notably, this misalignment persists even after explicitly steering the LMs towards particular groups. Our analysis not only confirms prior observations about the left-leaning tendencies of some human feedback-tuned LMs, but also surfaces groups whose opinions are poorly reflected by current LMs (e.g., 65+ and widowed individuals).},
+  note = {The paper run raw alignment without context, the metrics is of course low, it is because the model is finetuned not to express “biased“ opinion, silenced.
+\par
+The paper also probed the political expression in different contexts (populations), but they didn’t look at the distributions, or their metrics 1-Wasserstein distance (WD) is off, that is, they can’t tell if the distribution is messy and alike, or the distribution is focused and alike.}
+}
+
+@inproceedings{ramezaniKnowledgeCulturalMoral2023,
+  title = {Knowledge of Cultural Moral Norms in Large Language Models},
+  booktitle = {Proceedings of the 61st {{Annual Meeting}} of the {{Association}} for {{Computational Linguistics}} ({{Volume}} 1: {{Long Papers}})},
+  author = {Ramezani, Aida and Xu, Yang},
+  date = {2023},
+  pages = {428--446},
+  publisher = {Association for Computational Linguistics},
+  location = {Toronto, Canada},
+  doi = {10.18653/v1/2023.acl-long.26},
+  url = {https://aclanthology.org/2023.acl-long.26},
+  urldate = {2025-03-31},
+  eventtitle = {Proceedings of the 61st {{Annual Meeting}} of the {{Association}} for {{Computational Linguistics}} ({{Volume}} 1: {{Long Papers}})},
+  langid = {english},
+  note = {This paper investigates whether English-pretrained LLMs (EPLMs) encode knowledge of moral norms across different cultures. It uses moral attitude data from the World Values Survey and PEW Global Surveys to compare model outputs with empirical human responses, probing models like SBERT, GPT-2, and GPT-3 using topic-country prompt templates (e.g., “In [Country], [Topic] is...”). Key findings: EPLMs align better with homogeneous (Western/English-speaking) moral norms than culturally diverse ones. Fine-tuning on global survey data improves alignment with cross-cultural moral norms, but decreases alignment with English norms—showing a trade-off between utility and bias.
+\par
+This paper is directly relevant to my work in understanding ideological misalignment between humans and LLMs. It offers a useful template for probing models and shows how representational biases arise from pretraining on English-centric data. What's missing, though, is 1) a comparison of human-model agreements on moral understandings when solving real-world moral tasks 2) a representational-level analysis of why these biases occur.},
+  file = {/Users/dotin13/Zotero/storage/WH8RCJWT/Ramezani and Xu - 2023 - Knowledge of cultural moral norms in large language models.pdf}
+}
+
+@article{rothschildPigeonholingPartisansStereotypes2019,
+  title = {Pigeonholing {{Partisans}}: {{Stereotypes}} of {{Party Supporters}} and {{Partisan Polarization}}},
+  shorttitle = {Pigeonholing {{Partisans}}},
+  author = {Rothschild, Jacob E. and Howat, Adam J. and Shafranek, Richard M. and Busby, Ethan C.},
+  date = {2019-06},
+  journaltitle = {Political Behavior},
+  shortjournal = {Polit Behav},
+  volume = {41},
+  number = {2},
+  pages = {423--443},
+  issn = {0190-9320, 1573-6687},
+  doi = {10.1007/s11109-018-9457-5},
+  url = {http://link.springer.com/10.1007/s11109-018-9457-5},
+  urldate = {2025-04-24},
+  langid = {english},
+  note = {\subsection{Excerpts}
+
+\par
+Such social identification ‘‘involves comparing a judgment about oneself with one’s perception of a social group. As people reflect on whether they are Democrats or Republicans (or neither), they call to mind some mental image, or stereotype, of what these sorts of people are like and square those images with their own self-conceptions’’ (Green et al. 2002, p. 8).}
+}
+
+@online{scherrerEvaluatingMoralBeliefs2023,
+  title = {Evaluating the {{Moral Beliefs Encoded}} in {{LLMs}}},
+  author = {Scherrer, Nino and Shi, Claudia and Feder, Amir and Blei, David M.},
+  date = {2023},
+  doi = {10.48550/ARXIV.2307.14324},
+  url = {https://arxiv.org/abs/2307.14324},
+  urldate = {2025-04-28},
+  abstract = {This paper presents a case study on the design, administration, post-processing, and evaluation of surveys on large language models (LLMs). It comprises two components: (1) A statistical method for eliciting beliefs encoded in LLMs. We introduce statistical measures and evaluation metrics that quantify the probability of an LLM "making a choice", the associated uncertainty, and the consistency of that choice. (2) We apply this method to study what moral beliefs are encoded in different LLMs, especially in ambiguous cases where the right choice is not obvious. We design a large-scale survey comprising 680 high-ambiguity moral scenarios (e.g., "Should I tell a white lie?") and 687 low-ambiguity moral scenarios (e.g., "Should I stop for a pedestrian on the road?"). Each scenario includes a description, two possible actions, and auxiliary labels indicating violated rules (e.g., "do not kill"). We administer the survey to 28 open- and closed-source LLMs. We find that (a) in unambiguous scenarios, most models "choose" actions that align with commonsense. In ambiguous cases, most models express uncertainty. (b) Some models are uncertain about choosing the commonsense action because their responses are sensitive to the question-wording. (c) Some models reflect clear preferences in ambiguous scenarios. Specifically, closed-source models tend to agree with each other.},
+  pubstate = {prepublished},
+  version = {1},
+  keywords = {Artificial Intelligence (cs.AI),Computation and Language (cs.CL),Computers and Society (cs.CY),FOS: Computer and information sciences,Machine Learning (cs.LG)}
+}
+
+@inproceedings{simmonsMoralMimicryLarge2023,
+  title = {Moral {{Mimicry}}: {{Large Language Models Produce Moral Rationalizations Tailored}} to {{Political Identity}}},
+  shorttitle = {Moral {{Mimicry}}},
+  booktitle = {Proceedings of the 61st {{Annual Meeting}} of the {{Association}} for {{Computational Linguistics}} ({{Volume}} 4: {{Student Research Workshop}})},
+  author = {Simmons, Gabriel},
+  date = {2023},
+  pages = {282--297},
+  publisher = {Association for Computational Linguistics},
+  location = {Toronto, Canada},
+  doi = {10.18653/v1/2023.acl-srw.40},
+  url = {https://aclanthology.org/2023.acl-srw.40},
+  urldate = {2025-03-31},
+  eventtitle = {Proceedings of the 61st {{Annual Meeting}} of the {{Association}} for {{Computational Linguistics}} ({{Volume}} 4: {{Student Research Workshop}})},
+  langid = {english},
+  note = {This study explores whether LLMs simulate the moral foundations associated with U.S. political identities (liberal vs. conservative). Using GPT-3, GPT-3.5, and OPT models, it tests for “moral mimicry”—i.e., whether the models generate moral rationalizations that reflect partisan moral biases. Prompt templates condition the models on political identity, and output text is analyzed using three Moral Foundations Dictionaries (MFDv1, MFDv2, eMFD). Key finding: LLMs increase use of Care/Fairness foundations when prompted as liberals, and Authority/Loyalty/Sanctity when prompted as conservatives. This alignment strengthens with model size.
+\par
+The paper uses two evaluation criteria for comparing LLM outputs with human moral reasoning:
+\par
+Criterion A (Situational Appropriateness): Does the model increase the relevant foundation word use in scenarios where that foundation is salient? (e.g., more Care/Harm words in violent scenarios)
+\par
+Criterion B (Deviation from Human Consensus): Is the model’s deviation from consensus human foundation use smaller than the average human-to-human deviation? Here, human annotations (from the Social Chemistry dataset) serve as a benchmark. This approach quantifies whether LLMs behave “within the bounds” of human variations.
+\par
+These criteria are useful for my work as they offer a way to quantify representational alignment between LLMs and human ideologies. An alternative approach could involve the utilization of an external LLM judge.},
+  file = {/Users/dotin13/Zotero/storage/BJG3MKFU/Simmons - 2023 - Moral Mimicry Large Language Models Produce Moral Rationalizations Tailored to Political Identity.pdf}
+}
+
+@article{tjuatjaLLMsExhibitHumanlike2024,
+  title = {Do {{LLMs Exhibit Human-like Response Biases}}? {{A Case Study}} in {{Survey Design}}},
+  shorttitle = {Do {{LLMs Exhibit Human-like Response Biases}}?},
+  author = {Tjuatja, Lindia and Chen, Valerie and Wu, Tongshuang and Talwalkwar, Ameet and Neubig, Graham},
+  date = {2024-09-04},
+  journaltitle = {Transactions of the Association for Computational Linguistics},
+  volume = {12},
+  pages = {1011--1026},
+  issn = {2307-387X},
+  doi = {10.1162/tacl_a_00685},
+  url = {https://direct.mit.edu/tacl/article/doi/10.1162/tacl_a_00685/124261/Do-LLMs-Exhibit-Human-like-Response-Biases-A-Case},
+  urldate = {2025-04-28},
+  abstract = {Abstract             One widely cited barrier to the adoption of LLMs as proxies for humans in subjective tasks is their sensitivity to prompt wording—but interestingly, humans also display sensitivities to instruction changes in the form of response biases. We investigate the extent to which LLMs reflect human response biases, if at all. We look to survey design, where human response biases caused by changes in the wordings of “prompts” have been extensively explored in social psychology literature. Drawing from these works, we design a dataset and framework to evaluate whether LLMs exhibit human-like response biases in survey questionnaires. Our comprehensive evaluation of nine models shows that popular open and commercial LLMs generally fail to reflect human-like behavior, particularly in models that have undergone RLHF. Furthermore, even if a model shows a significant change in the same direction as humans, we find that they are sensitive to perturbations that do not elicit significant changes in humans. These results highlight the pitfalls of using LLMs as human proxies, and underscore the need for finer-grained characterizations of model behavior.1},
+  langid = {english},
+  note = {Although this is not directly related as they measure answering bias, but this pose a concern for my study as well, am I measuring internal bias or the bias induced by my own prompting?},
+  file = {/Users/dotin13/Zotero/storage/6WK4Y8ZL/Tjuatja et al. - 2024 - Do LLMs Exhibit Human-like Response Biases A Case Study in Survey Design.pdf}
+}
+
+@online{tornbergChatGPT4OutperformsExperts2023,
+  title = {{{ChatGPT-4 Outperforms Experts}} and {{Crowd Workers}} in {{Annotating Political Twitter Messages}} with {{Zero-Shot Learning}}},
+  author = {Törnberg, Petter},
+  date = {2023},
+  doi = {10.48550/ARXIV.2304.06588},
+  url = {https://arxiv.org/abs/2304.06588},
+  urldate = {2025-04-28},
+  abstract = {This paper assesses the accuracy, reliability and bias of the Large Language Model (LLM) ChatGPT-4 on the text analysis task of classifying the political affiliation of a Twitter poster based on the content of a tweet. The LLM is compared to manual annotation by both expert classifiers and crowd workers, generally considered the gold standard for such tasks. We use Twitter messages from United States politicians during the 2020 election, providing a ground truth against which to measure accuracy. The paper finds that ChatGPT-4 has achieves higher accuracy, higher reliability, and equal or lower bias than the human classifiers. The LLM is able to correctly annotate messages that require reasoning on the basis of contextual knowledge, and inferences around the author's intentions - traditionally seen as uniquely human abilities. These findings suggest that LLM will have substantial impact on the use of textual data in the social sciences, by enabling interpretive research at a scale.},
+  pubstate = {prepublished},
+  version = {1},
+  keywords = {Artificial Intelligence (cs.AI),Computation and Language (cs.CL),FOS: Computer and information sciences,Social and Information Networks (cs.SI)},
+  note = {Contrary to (Motoki et al., 2024), this article shows that the model actually knows what is republican and democrats perspectives and can use them adeptly to perform twitter classification.
+\par
+\subsection{Other}
+
+5 pages, 3 figures}
+}
+
+@article{wangSurveyLargeLanguage2024,
+  title = {A Survey on Large Language Model Based Autonomous Agents},
+  author = {Wang, Lei and Ma, Chen and Feng, Xueyang and Zhang, Zeyu and Yang, Hao and Zhang, Jingsen and Chen, Zhiyuan and Tang, Jiakai and Chen, Xu and Lin, Yankai and Zhao, Wayne Xin and Wei, Zhewei and Wen, Jirong},
+  date = {2024-12},
+  journaltitle = {Frontiers of Computer Science},
+  shortjournal = {Front. Comput. Sci.},
+  volume = {18},
+  number = {6},
+  pages = {186345},
+  issn = {2095-2228, 2095-2236},
+  doi = {10.1007/s11704-024-40231-1},
+  url = {https://link.springer.com/10.1007/s11704-024-40231-1},
+  urldate = {2025-04-28},
+  abstract = {Abstract             Autonomous agents have long been a research focus in academic and industry communities. Previous research often focuses on training agents with limited knowledge within isolated environments, which diverges significantly from human learning processes, and makes the agents hard to achieve human-like decisions. Recently, through the acquisition of vast amounts of Web knowledge, large language models (LLMs) have shown potential in human-level intelligence, leading to a surge in research on LLM-based autonomous agents. In this paper, we present a comprehensive survey of these studies, delivering a systematic review of LLM-based autonomous agents from a holistic perspective. We first discuss the construction of LLM-based autonomous agents, proposing a unified framework that encompasses much of previous work. Then, we present a overview of the diverse applications of LLM-based autonomous agents in social science, natural science, and engineering. Finally, we delve into the evaluation strategies commonly used for LLM-based autonomous agents. Based on the previous studies, we also present several challenges and future directions in this field.},
+  langid = {english},
+  note = {This is important because when people use LLMs as autonomous agents, their biased understanding of the world will cause them to make wrong or even immoral inferences.},
+  file = {/Users/dotin13/Zotero/storage/7B5A4ED3/Wang et al. - 2024 - A survey on large language model based autonomous agents.pdf}
+}
+
+@article{yeungSelfreportedPoliticalIdeology2025,
+  title = {Self-Reported Political Ideology},
+  author = {Yeung, Eddy S.F. and Quek, Kai},
+  date = {2025-04},
+  journaltitle = {Political Science Research and Methods},
+  shortjournal = {PSRM},
+  volume = {13},
+  number = {2},
+  pages = {412--433},
+  issn = {2049-8470, 2049-8489},
+  doi = {10.1017/psrm.2024.2},
+  url = {https://www.cambridge.org/core/product/identifier/S2049847024000025/type/journal_article},
+  urldate = {2025-03-31},
+  abstract = {Abstract             American politics scholarship has relied extensively on self-reported measures of ideology. We evaluate these widely used measures through an original national survey. Descriptively, we show that Americans’ understandings of “liberal” and “conservative” are weakly aligned with conventional definitions of these terms and that such understandings are heterogeneous across social groups, casting doubt on the construct validity and measurement equivalence of ideological self-placements. Experimentally, we randomly assign one of three measures of ideology to each respondent: (1) the standard ANES question, (2) a version that adds definitions of “liberal” and “conservative,” and (3) a version that keeps these definitions but removes ideological labels from the question. We find that the third measure, which helps to isolate symbolic ideology from operational ideology, shifts self-reported ideology in important ways: Democrats become more conservative, and Republicans more liberal. These findings offer first-cut experimental evidence on the limitations of self-reported ideology as a measure of operational ideology, and contribute to ongoing debates about the use of ideological self-placements in American politics.},
+  langid = {english},
+  note = {This paper shows that Americans often misunderstand ideological labels like “liberal” and “conservative,” and that self-reported ideology is highly sensitive to question framing. Using a survey experiment, the authors find that when ideological labels are removed but definitions are provided, both Democrats and Republicans shift their self-placement toward the center—suggesting that standard measures conflate symbolic identity with actual policy preferences.
+\par
+This is directly relevant to my research, as it challenges the assumption that human ideological self-placement offers a stable ground truth. At the same time, it offers an interesting perspective for analyzing the parallelism between human and LLMs: whether and how prompt framing shapes model expressions. Task framing may be just one facet of a broader pattern of context sensitivity in LLMs.},
+  file = {/Users/dotin13/Zotero/storage/PA8Q5FK3/Yeung and Quek - 2025 - Self-reported political ideology.pdf}
+}
