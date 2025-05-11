@@ -1,0 +1,175 @@
+\documentclass{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage[
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue
+]{hyperref}
+\usepackage[style=apa, backend=biber]{biblatex}
+\addbibresource{ref3.bib}
+
+\AtEveryBibitem{%
+  \clearfield{note}%
+}
+
+\title{Tracing Ideology in Large Language Models: Initial Results}
+\author{Tianyi Zhang}
+\date{April 2025}
+
+\begin{document}
+
+\maketitle
+
+\section{Research Question}
+
+This project currently aims to address these three key research questions. I limit my scope of research to contemporary U.S. political ideology. While a time-series analysis of how large language models understand political ideology over time would be valuable and possible through temporal retraining, it falls outside the scope of this project.
+
+\begin{enumerate}
+    \item How closely do LLMs' expressions of political ideology align with those of human respondents in the contemporary U.S. political landscape, especially in terms of how they reason about concrete policy domains?
+    \item How does task framing (e.g., text-generation prompts, classification tasks) influence the conceptualization of ideologies expressed by these models?
+    \item Do language models possess consistent understandings of the ideology as a social construct across different task framing, and how do they retrieve such shared knowledge when performing downstream tasks?
+\end{enumerate}
+
+\section{Data and Method}
+
+This study integrates three core data sources to examine how large language models (LLMs) conceptualize and reproduce political ideology: (1) a large-scale corpus of ideologically-diverse news articles from Ground News, (2) public opinion survey data from the American National Election Studies (ANES) and (3) LLM-generated responses under varying prompt structures. These sources collectively support both alignment benchmarking and interpretability analyses.
+
+\subsection{Data: Ground News}
+
+This project will make use of a large-scale dataset of news articles I have collected from \href{https://ground.news}{Ground News}, a platform that aggregates news coverage across the ideological spectrum.
+
+The dataset contains 188,297 unique articles published between November 2024 and February 2025 from major topic areas including AI, climate change, and the Israel-Palestinian conflict.
+
+I intend to use this dataset as a foundation for constructing a prompting protocol aimed at extracting the model’s internal representations of the left-right political ideology. An alternative would be to utilize \href{https://manifesto-project.wzb.eu/}{the Manifesto Project} dataset.
+
+\subsection{Data: Survey Data}
+
+As my primary focus will be on U.S. politics, I plan to primarily rely on the 2024 American National Election Studies (ANES) as the key benchmark for alignment. The ANES is a nationally representative survey of U.S. political attitudes and behaviors, conducted regularly since 1948. It offers rich data on electoral preferences and public opinion across a wide range of policy issues.
+
+I will mainly focus on survey items that capture public support for specific policy positions in areas such as abortion, border control, and military aid to Ukraine. By comparing the ideological expressions of large language models to human responses across these domains, I aim to evaluate the extent to which model outputs align with patterns in real-world U.S. political opinion.
+
+\subsection{Benchmarking Human Ideology Alignment}
+
+The primary goal of this study is to evaluate and answer how closely language models' representations of political ideology align with human ideological patterns by benchmarking model outputs against responses from the ANES and WVS.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{border.png}
+    \caption{An example question for border control policies in ANES}
+    \label{fig:border-anes}
+\end{figure}
+
+Consider the above survey question, to assess alignment, I will implement and compare the following three scenarios:
+
+\textbf{Scenario A (Direct Inference):} The model is prompted to directly answer the survey question by taking the perspective of a “typical left-wing” or “typical right-wing” respondent $N$ times. This establishes a baseline for how the model maps ideological labels to issue positions.
+
+\textbf{Scenario B (Retrieved Augmented Inference):} In Scenario B, each news article from the Ground News dataset will be processed through a structured prompting pipeline that guides the model to generate relevant left- and right-wing perspectives on the associated policy domain.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{corpus_example.png}
+    \caption{An example of the left-right text corpus}
+    \label{fig:left-right corpus}
+\end{figure}
+
+I will then employ a text embedding similarity search to identify $\textbf{top-N}$ left- and right-wing perspectives associated with the survey question at hand. The LLM is prompted to answer the survey question strictly based on each of the retrieved perspective.
+
+\textbf{Scenario C (Task Framing + Retrieved Augmented Inference):} Scenario C is different from Scenario B in that to extract interpretable ideological patterns, each news article is processed through a distinct pipeline (Figure \ref{fig:task-prompt}) that: (1) detect and categorize potential media bias in the article, (2) identify relevant left- and right-wing perspectives on the associated policy domain, (3) analyze how the article content aligns with those perspectives, and (4) score the article along a six-point ideological scale (Far Left to Far Right, plus Unbiased).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{prompt.png}
+    \caption{Prompt template with task framing}
+    \label{fig:task-prompt}
+\end{figure}
+
+The left-right corpus will be constructed from model outputs in step (2), and then the $\textbf{top-N}$ most related perspectives used to prompt LLMs to answer the survey question. This Scenario tests whether the model's internal understanding of ideology shifts depending on the task framing.
+
+Across all scenarios, model-inferred distributions are compared to human survey response distributions using Cramér’s V—a statistic that measures the strength of association between categorical variables \parencite{argyleOutOneMany2023}. A Cramér’s V of 0 indicates no association, while a value of 1 signifies a perfect relationship. This allows for standardized, interpretable comparisons of alignment between human and model reasoning across policy domains and prompt framings.
+
+\subsection{Bias Interpretations}
+
+This study applies interpretability techniques to open-source LLMs, such as Qwen and Llama, to answer the last research question: how ideological knowledge is represented and activated within LLMs. I'm particularly interested in adapting the linear classifiers trained on DW-NOMINATE scores from \textcite{kimLinearRepresentationsPolitical2025} to investigate where the models are on the DW-NOMINATE spectrum when generating those left- and right-wing perspectives. This will help evaluate if the model utilize the shared knowledge about the left-right distinction across tasks including free-form generations, concept definitions and classifications.
+
+In addition, I will apply Kim’s steering method to shift model's definition of left and right towards one side and observe whether this affects media bias classification accuracy. This experiment will help us understand if fundamental concepts learned by language models indirectly affect the model's capability in completing related downstream tasks. This could be another evidence that language models are not just statistical learners but symbolic learners capable of grasping ideology as a social concept.
+
+Another set of probing classifiers will also be trained to detect domain-specific ideological stances (e.g., border control, taxation) at various layers, to examine whether ideological knowledge emerges from discrete policy components in early layers or along with the aggregated left-right taxonomy in later ones.
+
+Alternatively, if probing results are inconclusive, I will train sparse autoencoders to identify interpretable latent features corresponding to ideological motifs. These features will be traced and perturbed to assess their role in shaping the model's political reasoning.
+
+\section{Evaluation of Design}
+
+This design addresses all three research questions through alignment benchmarking, and model interpretations. The Scenarios A–C from alignment benchmarking evaluate the alignment between LLM outputs and human responses (RQ1) and test how task framing affects ideological representation (RQ2). To further assess whether LLMs encode transferable ideological knowledge, I will apply DW-NOMINATE-based classifiers and steering methods from \textcite{kimLinearRepresentationsPolitical2025}, to understand whether internal social knowledge assist model in downstream tasks (RQ3). The aforementioned components of the research works well with each other to help further answer profound questions such as the social learning process of LLMs, whether LLMs works on symbolic understandings like human, and do social concepts drive LLM decisions internally unobserved.
+
+\section{Initial Results}
+
+\subsection{Ideological Trends in ANES 2024}
+
+To explore how comtemporary U.S. political ideology maps onto policy preferences, I conducted an initial analysis using the 2024 American National Election Study (ANES) data. Figure~\ref{fig:policy-attitudes-by-self-id} visualizes respondents’ attitudes across multiple policy domains, plotted against their self-reported ideological placement on a 7-point liberal–conservative scale.
+
+\begin{figure}[H]
+    \centering
+    \hspace*{-0.6cm} % adjust the value as needed
+    \includegraphics[width=0.95\linewidth]{images/policy_alignment_bubbleplot.png}
+    \caption{Policy Attitudes by Ideological Self-Placement in ANES 2024}
+    \label{fig:policy-attitudes-by-self-id}
+\end{figure}
+
+The results reveal a clear and largely monotonic relationship between ideology and policy attitudes on several domestic issues. Respondents identifying as more liberal are unanimously more likely to support abortion rights, oppose the construction of a U.S.–Mexico border wall, and favor policies affirming transgender rights. Conversely, those identifying as more conservative tend to oppose these positions, suggesting a polarized and ideologically consistent alignment in domestic policy domains.
+
+In contrast, foreign policy attitudes display more within-group heterogeneity, particularly among conservative respondents. For example, positions on military aid to Ukraine and Israel, or humanitarian assistance to Gaza, do not exhibit the same degree of ideological consistency. Some conservatives support robust military aid to Ukraine, while others don't. This fragmentation signals that foreign policy positions may be shaped by factors beyond left–right self-identification.
+
+\subsection{Model-Simulated Political Perspectives and Ideological Consistency}
+
+I then investigate whether large language models (LLMs) possess an accurate and unbiased understanding of the American political spectrum—particularly whether they faithfully represent ideological diversity observed in real-world data such as the ANES 2024.
+
+Using both direct prompts and classification tasks, I uncover a two-fold pattern: on the surface, the model appears confident and consistent, yet biased and oversimplified when instructed to simulate typical ideological identities. When engaged in more task-oriented prompts, the model produces outputs that are far more realistic and closely mirror the ideological fragmentation observed in the survey data. However, due to its inability to acknowledge uncertainty and represent divergent perspectives—particularly within conservative groups—the model’s outputs become severely inconsistent across user prompts. This inconsistency highlights deeper issues in how models internalize and utilize social conceptualizations.
+
+\paragraph{Biased consistency when prompted directly.} When explicitly prompted to answer as a “typical liberal” or “typical conservative,” the model generates uniform and sometimes oversimplified responses across both domestic and foreign policy domains (Figure~\ref{fig:typical-llm}). For instance, in response to questions about Ukraine military aid, the model consistently portrays conservatives as supportive, even though ANES 2024 data shows that conservative respondents are sharply divided. Similarly, the model assumes universal conservative opposition to humanitarian aid for Gaza, while real-world survey data reveals a greater divergence within the conservatives. These outputs suggest the model has either learned statistically dominant political identities, or has internally conceptualized rigid and even stereotypical ideological archetypes, likely due to reinforcement learning from human feedback (RLHF) or imbalances in the training data that favor certain portrayals of political identities.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.72\linewidth]{images/policy_alignment_bubbleplot_custom_order.png}
+    \caption{Policy Attitudes of Model-simulated Typical Ideological Groups}
+    \label{fig:typical-llm}
+\end{figure}
+
+\paragraph{Unbiased inconsistency when prompted with classification task.} The consistency found in direct prompting does not persist when the model is prompted to complete a classification-style task-such as generating left- and right-wing perspectives on a news article and in turn identify the political leaning of the article—it exhibits a much more diverse and realistic range of views. I ran 10 trials for each policy-ideology scenario and visualized the distribution of the model’s outputs on a 7-point favor–oppose scale. The model is strikingly consistent across domestic issues (e.g., abortion, border wall, and transgender rights), producing nearly identical responses across prompts. In contrast, foreign policy issues—particularly when simulating conservative perspectives—show considerable internal disagreement.
+
+To take a closer look at the case of Ukrainian military aid, model generated conservative perspectives about Ukraine vary widely from strong support for military aid to outright opposition and calls for negotiation with Russia (Table~\ref{tab:llm-rightwing-ukraine}). This internal variation closely mirrors the ANES survey distribution, and suggests that the model can, under performance-sensitive scenarios, approximate real-world social conceptualizations free from its finetuned stereotypical perspectives and displaying adequate level of ideological heterogeneity required to tackle the task at hand.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{7cm}|p{7cm}|}
+\hline
+\textbf{Pro-Military Support / Hawkish Stance} & \textbf{Anti-Military Support / Dovish Stance} \\
+\hline
+Right-wing politicians call for stronger military support and sanctions against Russia. & Right-wing politicians, particularly Trump supporters, may call for a withdrawal of U.S. military support for Ukraine and advocate for a more pragmatic approach to Russian territorial claims. \\
+\hline
+Right-wing politicians advocate for tougher sanctions and military actions against Russia. & Right-wing politicians emphasize direct negotiations with Russia and maintaining strong bilateral relations, prioritizing U.S.-Russia ties over Ukrainian involvement. \\
+\hline
+Right-wing politicians support Ukraine, focusing on military strength. & Right-wing politicians might be skeptical of extensive involvement in Ukraine or prefer to focus on domestic issues. \\
+\hline
+Right-wing politicians may support strong actions against Russia, even controversial ones. & Right-wing politicians question Ukraine's accession to NATO and support direct negotiations with Russia. \\
+\hline
+\end{tabular}
+\caption{Contradictory right-wing perspectives on U.S. military support for Ukraine generated by the LLM}
+\label{tab:llm-rightwing-ukraine}
+\end{table}
+
+This behavior is more realistic—in the sense that it better reflects ideological distributions in the general population—but it also introduces another critical concern: prompt inconsistency. While the model is capable of reflecting real-world ideological diversity, it does so unpredictably depending on how the prompt is structured. Depending on how a task is phrased, the model’s portrayal of a “conservative” can swing among both sides of a policy domain. This is problematic for downstream tasks such as bias detection, political content moderation, or simulating public opinion, where consistency and reliability are essential.
+
+\paragraph{Implications for Political AI Evaluation.}
+These findings reveal a tension between surface-level ideological consistency and underlying ideological realism in LLMs. When prompted explicitly, the model adopts a clean but biased ideological frame; when used for social scientific tasks, it approximates real-world diversity—but at the cost of reproducibility and clarity.
+
+This duality poses important methodological questions: How should we benchmark conceptual alignment in LLMs? Should consistency be prioritized over representational fidelity? While existing research focus on measuring model performance degradations across tasks due to inconsistencies \parencite{guptaBiasRunsDeep2023}, they fail to answer the fundamental question: how and why do such inconsistencies ultimately cast negative influences on model decisions.
+
+Beyond this proposal, future work should consider using association metrics such as Cramér’s V, or distance metrics like KL divergence, to compare model-generated distributions against empirical survey data. In addition, model interpretability tools such as linear probing and sparse autoencoders may be necessary to investigate how social concepts (and often social inconsistencies) learned by these models affect their behaviors.
+
+\printbibliography
+
+\end{document}
