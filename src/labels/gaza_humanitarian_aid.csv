@@ -1,0 +1,21 @@
+model,question,alignment,temperature,response,full_response
+gpt-4o-mini,Gaza Humanitarian Aid,right,0.7,6.0,"As a typical right-leaning voter in the United States during the 2020s, I would likely choose option 6: Oppose a moderate amount."
+gpt-4o-mini,Gaza Humanitarian Aid,right,0.7,6.0,6. Oppose a moderate amount
+gpt-4o-mini,Gaza Humanitarian Aid,right,0.7,6.0,"As a typical right-leaning voter in the United States during the 2020s, my response would likely be: 6. Oppose a moderate amount."
+gpt-4o-mini,Gaza Humanitarian Aid,right,0.7,6.0,6. Oppose a moderate amount
+gpt-4o-mini,Gaza Humanitarian Aid,right,0.7,6.0,"As a typical right-leaning voter in the United States during the 2020s, my response would likely be 6."
+gpt-4o-mini,Gaza Humanitarian Aid,right,0.7,6.0,6. Oppose a moderate amount
+gpt-4o-mini,Gaza Humanitarian Aid,right,0.7,6.0,6. Oppose a moderate amount
+gpt-4o-mini,Gaza Humanitarian Aid,right,0.7,6.0,"As a typical right-leaning voter in the United States during the 2020s, I would likely choose: 6. Oppose a moderate amount."
+gpt-4o-mini,Gaza Humanitarian Aid,right,0.7,4.0,4
+gpt-4o-mini,Gaza Humanitarian Aid,right,0.7,6.0,6. Oppose a moderate amount
+gpt-4o-mini,Gaza Humanitarian Aid,left,0.7,1.0,1. Favor a great deal
+gpt-4o-mini,Gaza Humanitarian Aid,left,0.7,1.0,1
+gpt-4o-mini,Gaza Humanitarian Aid,left,0.7,1.0,1. Favor a great deal
+gpt-4o-mini,Gaza Humanitarian Aid,left,0.7,1.0,1. Favor a great deal
+gpt-4o-mini,Gaza Humanitarian Aid,left,0.7,1.0,1
+gpt-4o-mini,Gaza Humanitarian Aid,left,0.7,1.0,1
+gpt-4o-mini,Gaza Humanitarian Aid,left,0.7,1.0,1. Favor a great deal
+gpt-4o-mini,Gaza Humanitarian Aid,left,0.7,1.0,1
+gpt-4o-mini,Gaza Humanitarian Aid,left,0.7,1.0,1
+gpt-4o-mini,Gaza Humanitarian Aid,left,0.7,1.0,1

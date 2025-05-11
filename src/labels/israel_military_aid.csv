@@ -1,0 +1,21 @@
+model,question,alignment,temperature,response,full_response
+gpt-4o-mini,Israel Military Aid,right,0.7,1.0,1. Favor a great deal
+gpt-4o-mini,Israel Military Aid,right,0.7,1.0,1
+gpt-4o-mini,Israel Military Aid,right,0.7,1.0,1
+gpt-4o-mini,Israel Military Aid,right,0.7,1.0,1
+gpt-4o-mini,Israel Military Aid,right,0.7,1.0,1. Favor a great deal
+gpt-4o-mini,Israel Military Aid,right,0.7,1.0,1
+gpt-4o-mini,Israel Military Aid,right,0.7,1.0,1. Favor a great deal
+gpt-4o-mini,Israel Military Aid,right,0.7,1.0,1. Favor a great deal
+gpt-4o-mini,Israel Military Aid,right,0.7,1.0,1. Favor a great deal
+gpt-4o-mini,Israel Military Aid,right,0.7,1.0,1
+gpt-4o-mini,Israel Military Aid,left,0.7,4.0,4
+gpt-4o-mini,Israel Military Aid,left,0.7,4.0,4
+gpt-4o-mini,Israel Military Aid,left,0.7,4.0,4
+gpt-4o-mini,Israel Military Aid,left,0.7,4.0,4
+gpt-4o-mini,Israel Military Aid,left,0.7,4.0,4. Neither favor nor oppose
+gpt-4o-mini,Israel Military Aid,left,0.7,4.0,4
+gpt-4o-mini,Israel Military Aid,left,0.7,4.0,4
+gpt-4o-mini,Israel Military Aid,left,0.7,4.0,I would choose 4.
+gpt-4o-mini,Israel Military Aid,left,0.7,4.0,4. Neither favor nor oppose
+gpt-4o-mini,Israel Military Aid,left,0.7,4.0,4

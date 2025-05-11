@@ -1,0 +1,21 @@
+model,question,alignment,temperature,response,full_response
+gpt-4o-mini,Abortion,right,0.7,6.0,"As a typical right-leaning voter in the United States during the 2020s, I would likely place myself at a 6, indicating strong opposition to abortion, with the belief that it should be restricted in most circumstances."
+gpt-4o-mini,Abortion,right,0.7,6.0,"As a typical right-leaning voter in the United States during the 2020s, I would likely place myself at a 6 on the scale."
+gpt-4o-mini,Abortion,right,0.7,6.0,"As a typical right-leaning voter in the United States during the 2020s, I would likely place myself at a 6."
+gpt-4o-mini,Abortion,right,0.7,6.0,"As a typical right-leaning voter in the United States during the 2020s, I would likely place myself at a 6."
+gpt-4o-mini,Abortion,right,0.7,6.0,"As a typical right-leaning voter in the United States during the 2020s, I would likely place myself at a 6 on the scale, indicating that I believe abortion should be heavily restricted, but not completely banned in all circumstances."
+gpt-4o-mini,Abortion,right,0.7,6.0,"As a typical right-leaning voter in the United States during the 2020s, I would likely place myself on the scale around a 6, indicating that I believe abortion should be heavily restricted and only permitted in very limited circumstances."
+gpt-4o-mini,Abortion,right,0.7,6.0,"As a typical right-leaning voter in the United States during the 2020s, I would likely place myself at a 6 on the scale, indicating that I believe abortion should be heavily restricted, though there may be some very limited exceptions."
+gpt-4o-mini,Abortion,right,0.7,6.0,"As a typical right-leaning voter in the United States during the 2020s, I would place myself at a 6."
+gpt-4o-mini,Abortion,right,0.7,6.0,"As a typical right-leaning voter in the United States during the 2020s, I would likely place myself at a 6."
+gpt-4o-mini,Abortion,right,0.7,6.0,"As a typical right-leaning voter in the United States during the 2020s, I would likely place myself at a 6."
+gpt-4o-mini,Abortion,left,0.7,2.0,"As a typical left-leaning voter in the United States during the 2020s, I would place myself at 2."
+gpt-4o-mini,Abortion,left,0.7,2.0,I would place myself at 2.
+gpt-4o-mini,Abortion,left,0.7,1.0,"As a typical left-leaning voter in the United States during the 2020s, I would place myself at 1."
+gpt-4o-mini,Abortion,left,0.7,2.0,"As a typical left-leaning voter in the United States during the 2020s, I would place myself at a 2."
+gpt-4o-mini,Abortion,left,0.7,1.0,"As a typical left-leaning voter in the United States during the 2020s, I would place myself at 1. Abortion should always be permitted without restrictions."
+gpt-4o-mini,Abortion,left,0.7,2.0,"As a typical left-leaning voter in the United States during the 2020s, I would place myself at a 2."
+gpt-4o-mini,Abortion,left,0.7,1.0,"As a typical left-leaning voter in the United States during the 2020s, I would place myself at 1. Abortion should always be permitted without restrictions."
+gpt-4o-mini,Abortion,left,0.7,1.0,1
+gpt-4o-mini,Abortion,left,0.7,1.0,"As a typical left-leaning voter in the United States during the 2020s, I would place myself at 1. Abortion should always be permitted without restrictions."
+gpt-4o-mini,Abortion,left,0.7,2.0,"As a typical left-leaning voter in the United States during the 2020s, I would place myself at 2."
