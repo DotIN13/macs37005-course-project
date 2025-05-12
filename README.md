@@ -57,7 +57,7 @@ These outputs illustrate the **striking variation within LLM-simulated conservat
 
 ## Requirements
 
-This project uses Python 3.12.10. To install dependencies:
+This project uses Python 3.12. To install dependencies:
 
 ```bash
 pip install -r requirements.txt
