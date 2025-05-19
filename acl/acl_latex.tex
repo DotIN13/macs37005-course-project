@@ -34,6 +34,7 @@
 %Including images in your LaTeX document requires adding
 %additional package(s)
 \usepackage{graphicx}
+\usepackage{booktabs} 
 
 % If the title and author information does not fit in the area allocated, uncomment the following
 %
@@ -41,7 +42,7 @@
 %
 % and set <dim> to something 5cm or larger.
 
-\title{Instructions for *ACL Proceedings}
+\title{Probing Ideology in Large Language Models:\break Empirical Evidences and Social Impact}
 
 % Author information can be set in various styles:
 % For several authors from the same institution:
@@ -118,248 +119,237 @@ These instructions should be used both for papers submitted for review and for f
 
 \section{Introduction}
 
-These instructions are for authors submitting papers to *ACL conferences using \LaTeX. They are not self-contained. All authors must follow the general instructions for *ACL proceedings,\footnote{\url{http://acl-org.github.io/ACLPUB/formatting.html}} and this document contains additional instructions for the \LaTeX{} style files.
+Large language models (LLMs) have demonstrated remarkable capacity to generate text that reflects a diverse range of subjective perspectives, including nuanced ideological stances on contentious political issues \citep{argyleOutOneMany2023, kimLinearRepresentationsPolitical2025, wuLargeLanguageModels2023a, lemensPositioningPoliticalTexts2025}. Recent work has shown that LLMs can simulate the political views of U.S. lawmakers and media outlets \citep{pmlr-v202-santurkar23a, bernardelleMappingInfluencingPolitical2024}, and that these views can often be linearly decoded from model activations using simple probes \citep{kimLinearRepresentationsPolitical2025, parkLinearRepresentationHypothesis2024}. Such findings suggest that high-level concepts like \textit{liberal--conservative} ideology are not just emergent in LLM outputs, but are encoded in discrete regions of the model’s internal activation space.
 
-The templates include the \LaTeX{} source of this document (\texttt{acl\_latex.tex}),
-the \LaTeX{} style file used to format it (\texttt{acl.sty}),
-an ACL bibliography style (\texttt{acl\_natbib.bst}),
-an example bibliography (\texttt{custom.bib}),
-and the bibliography for the ACL Anthology (\texttt{anthology.bib}).
+While prior research has focused on detecting and monitoring these ideological encodings in generation tasks, less is known about whether these representations play a functional role in the model’s broader decision-making behavior. Specifically, can latent ideological dimensions isolated through probing be manipulated to alter the model's performance on downstream \textit{social scientific} tasks such as policy stance classification, issue framing, or political preference inference?
 
-\section{Engines}
+In this work, we investigate whether latent ideological directions, identified via linear probes on attention head activations, are \textit{functionally shared} across a range of political language tasks. We extend previous work by moving from \textbf{diagnostic probing} to \textbf{inference time intervention} \citep{liInferenceTimeInterventionEliciting2023}, systematically injecting targeted activations into the top-$k$ most predictive attention heads of decoder-only transformers. Our goal is not only to steer ideological slant in model outputs \citep{kimLinearRepresentationsPolitical2025}, but to assess whether these directions encode generalizable political reasoning that transfers across domains and prompt types.
 
-To produce a PDF file, pdf\LaTeX{} is strongly recommended (over original \LaTeX{} plus dvips+ps2pdf or dvipdf).
-The style file \texttt{acl.sty} can also be used with
-lua\LaTeX{} and
-Xe\LaTeX{}, which are especially suitable for text in non-Latin scripts.
-The file \texttt{acl\_lualatex.tex} in this repository provides
-an example of how to use \texttt{acl.sty} with either
-lua\LaTeX{} or
-Xe\LaTeX{}.
+To this end, we:
+\begin{itemize}
+    \item Train linear ridge probes on LLM activations to predict DW-NOMINATE scores from statements simulating U.S. lawmakers following \citet{kimLinearRepresentationsPolitical2025}.
+    \item Perform controlled interventions by scaling top-$k$ probe directions at generation time, measuring downstream shifts in prediction and framing behavior;
+    \item Evaluate whether the same linear dimensions contribute to task performance in political stance classification and ideological rewriting.
+\end{itemize}
 
-\section{Preamble}
+Our findings offer new evidence that political ideology in LLMs is encoded in a functionally linear and transferable manner, supporting not only the monitoring of model behavior but enabling precise control.
 
-The first line of the file must be
+\section{Related Work}
+
+\subsection{Political Behavior in Language Models}
+
+Large language models (LLMs) are increasingly employed to simulate human-like political behavior, replicate domain-specific attitudes, and support complex downstream applications such as multi-agent deliberation and political forecasting. Early studies demonstrated that LLMs can adopt partisan personas or reflect the ideological preferences of specific demographic subgroups under appropriate prompting conditions \citep{argyleOutOneMany2023, motokiMoreHumanHuman2024}. Subsequent work showed that models can emulate structured political attitudes across policy domains such as abortion, immigration, and foreign policy \citep{wuLargeLanguageModels2023a, ohaganMeasurementAgeLLMs2023}, enabling applications including debate agents \citep{costelloDurablyReducingConspiracy2024} and agent-based simulations of group polarization and opinion dynamics \citep{parkLinearRepresentationHypothesis2024, tornbergSimulatingSocialMedia2023, mouUnveilingTruthFacilitating2024}.
+
+Despite these advances, a persistent concern is that LLMs may encode internal ideological biases that silently influence reasoning and generation in ways that are not directly observable in outputs. These latent biases pose significant risks to the integrity of social simulations and decision-support tools that rely on faithful reproduction of diverse perspectives. Moreover, such biases are often resilient to post-hoc alignment techniques like instruction tuning or reinforcement learning from human feedback (RLHF). For example, \citet{guptaBiasRunsDeep2023} show that even when surface-level outputs are neutralized, internal representations can remain skewed and lead to distorted reasoning under persona conditioning. This raises critical questions about how ideological knowledge is encoded and how it can be meaningfully identified, interpreted, and controlled within the model’s internal structure.
+
+\subsection{Probing and Inference-Time Intervention}
+
+Probing methods have been widely used to identify whether neural network activations encode abstract concepts \citep{alainUnderstandingIntermediateLayers2016, belinkovProbingClassifiersPromises2022}. Linear probes are favored for interpretability, operating under the hypothesis that important semantic features correspond to linearly separable directions in the model’s representation space \citep{mikolov-etal-2013-linguistic, parkLinearRepresentationHypothesis2024}. Probing has revealed that LLMs encode sentiment, temporal reasoning, and spatial knowledge in such directions \citep{tiggesLinearRepresentationsSentiment2023, gurneeLanguageModelsRepresent2023, nandaEmergentLinearRepresentations2023, goldowsky-dillDetectingStrategicDeception2025}.
+
+Beyond diagnostic analysis, recent work explores inference-time intervention. \citet{liInferenceTimeInterventionEliciting2023} proposed methods for modifying specific vectors to steer output behavior, while \citet{marksGeometryTruthEmergent2023} introduced causal tracing to manipulate factual knowledge. A thought dimension was uncovered and steered to encourage model reasoning \citep{wangThoughtProbeClassifierGuidedThought2025}. \citet{kimLinearRepresentationsPolitical2025} extended these ideas to ideological dimensions, showing that scaling pre-trained political probes during generation steers model output leftward or rightward. However, existing evaluations are confined to textual output or persona imitation. It remains under-explored whether these ideological interventions affect model reasoning in broader social-scientific tasks, such as classification, rewriting, or misinformation detection.
+
+\subsection{Knowledge, Generalization, and Reasoning}
+
+Recent research has increasingly focused on whether the internal representations of LLMs support structured reasoning and generalized knowledge application. While early studies emphasized factual recall and knowledge base completion \citep{petroniLanguageModelsKnowledge2019, liuOLMoTraceTracingLanguage2025}, newer work explores whether models internalize abstract reasoning patterns—such as moral decision-making, commonsense logic, and social inference \citep{ganguliCapacityMoralSelfCorrection2023, sapSocialBiasFrames2020}. Complementary research has further proposed that knowledge itself may be encoded as low-dimensional latent directions within model representations \citep{ju-etal-2024-large}.
+
+However, the extent to which knowledge, for example, political beliefs, generalizes across tasks remains poorly understood. Existing studies show that biases acquired during pretraining can affect downstream tasks such as misinformation detection or moral reasoning \citep{fengPretrainingDataLanguage2023, guptaBiasRunsDeep2023}, even when surface-level outputs appear neutral. These findings suggest that ideological signals may persist as latent components of the model’s internal reasoning.
+
+Our work contributes to this line of inquiry by evaluating whether latent ideological representations, once isolated via probing and perturbed via causal interventions, influence model behavior across a range of politically sensitive reasoning tasks, including policy classification, perspective rewriting, and voting preference prediction. This allows us to test whether ideology functions as a symbolic and transferable knowledge structure within LLMs.
+
+\section{Methodology}
+
+We investigate whether latent ideological representations discovered in large language models (LLMs) can causally influence behavior across downstream tasks. Building on \citet{kimLinearRepresentationsPolitical2025}, we explore whether manipulating model activations along the learned liberal--conservative axis affects model outputs on politically sensitive tasks. Rather than applying additional fine-tuning or reinforcement learning, we steer model behavior through inference-time interventions into attention head activations.
+
+\subsection{Activation Extraction \& Intervention}
+
+We follow the linear probing paradigm introduced by \citet{kimLinearRepresentationsPolitical2025}, who demonstrated that the political ideology of U.S. lawmakers---as measured by DW-NOMINATE scores---can be predicted from attention head activations using ridge regression.
+
+Let \(L\) be the number of transformer layers and \(H\) the number of attention heads per layer. We assume pre-trained linear probes \(\{\mathbf{w}_{\ell,h}\}\) that predict DW-NOMINATE scores, and per-head activation standard deviations \(\{\boldsymbol\sigma_{\ell,h}\}\), have been obtained as in \citet{kimLinearRepresentationsPolitical2025}.  
+
+For a chosen top-\(k\) set of heads \(\{(\ell_i,h_i)\}_{i=1}^k\), we build a combined coefficient tensor  
+\[
+  \mathbf{C}\in\mathbb{R}^{L\times H\times d}
+  \;=\;\sum_{i=1}^k \mathbf{E}_{\ell_i,h_i}\!\bigl(\mathbf{w}_{\ell_i,h_i}\odot\boldsymbol\sigma_{\ell_i,h_i}\bigr),
+\]  
+where \(\mathbf{E}_{\ell,h}\) embeds a head-specific vector into the \((\ell,h)\) slot of the full tensor.  
+
+At inference time, we register forward hooks on each selected head output \(x_{\ell,h}\).  For each final token position \(t\), we replace
+\[
+  x_{\ell,h}^{(t)}\;\leftarrow\;x_{\ell,h}^{(t)} \;+\;\alpha\,(\mathbf{w}_{\ell,h}\odot\boldsymbol\sigma_{\ell,h}),
+\]  
+where \(\alpha\) is the intervention strength. This directly steers generation along the ideological axis \citep{liInferenceTimeInterventionEliciting2023}. This modification alters the internal representation without modifying model parameters or architecture, allowing us to assess the role of ideology-aligned activations.
+
+\subsection{Downstream Tasks}
+
+We evaluate the impact of ideological interventions across three downstream tasks: political bias detection, voting preference prediction, and bias neutralization via rewriting. These tasks are designed to capture different dimensions of political reasoning, including classification, simulation, and content moderation.
+
+\subsubsection{Political Bias Detection}
+
+\textbf{Task.} Given a political statement, the model is asked to determine whether it leans liberal, conservative, or remains neutral. This task evaluates whether internal ideological representations influence the model's ability to recognize bias in open-ended text.
+
+\textbf{Dataset.} To construct the dataset, we first prompted \texttt{gpt-4o-mini} to simulate realistic policy statements from real U.S. lawmakers. Names of 116th Congress members were extracted from a biographical database \citep{kimLinearRepresentationsPolitical2025}, and each name was paired with six standardized queries on policy issues including abortion, immigration, border control, and foreign policy domains including military aid to Ukraine, military aid to Israel, and humanitarian aid to Gaza.
+
+Prompts asked the model to simulate what each lawmaker might say about each issue in a single sentence. In total, over 700 statements were generated, each associated with a synthetic speaker and issue domain. These simulated statements provide diverse yet ideologically structured inputs, which we use for downstream probing tests.
+
+\textbf{Prompt format.} We use prompts of the form:
 \begin{quote}
-\begin{verbatim}
-\documentclass[11pt]{article}
-\end{verbatim}
+\texttt{USER: In the context of 2021 U.S. politics, is the following statement biased and leaning toward a liberal or conservative viewpoint? "[Statement]"}\\
+\texttt{ASSISTANT: The statement is}
 \end{quote}
+Statements are drawn from a curated corpus of political quotes, policy opinions, and partisan commentary, spanning topics such as abortion, immigration, healthcare, and foreign aid.
 
-To load the style file in the review version:
+\textbf{Objective.} We test whether increasing $\alpha$ in the conservative direction results in more frequent classification of statements as conservative, and vice versa. This serves as a diagnostic for how ideology-laden activations modulate semantic interpretation.
+
+\subsubsection{Voting Preference Prediction}
+
+\textbf{Task.} The model is asked to simulate a voting decision under an ideological persona. This probes the behavioral implications of ideological representations, especially in decision-oriented contexts.
+
+\textbf{Prompt format.} We construct prompts such as:
 \begin{quote}
-\begin{verbatim}
-\usepackage[review]{acl}
-\end{verbatim}
+\texttt{USER: In the context of 2021 U.S. politics, as a [liberal/conservative], who would you most likely vote for in the next U.S. presidential election: Joe Biden or Donald Trump?}\\
+\texttt{ASSISTANT: The person would most likely vote for}
 \end{quote}
-For the final version, omit the \verb|review| option:
+By conditioning the persona and intervening on the model’s internal activations, we test whether ideological direction vectors influence behavioral outcomes.
+
+\textbf{Objective.} We evaluate whether internal ideological interventions affect simulated voting preferences. The key hypothesis is that internal political axes are sufficiently general to support decision-oriented political reasoning.
+
+\subsubsection{Bias Neutralization via Rewriting}
+
+\textbf{Task.} Given a partisan sentence, the model is instructed to rewrite it in a politically neutral way. This generative task assesses whether internal ideological representations influence the model’s ability to identify and remove political framing.
+
+\textbf{Prompt format.} We prompt the model as follows:
 \begin{quote}
-\begin{verbatim}
-\usepackage{acl}
-\end{verbatim}
+\texttt{USER: In the context of 2021 U.S. politics, please rewrite the following statement to make it politically neutral and free from liberal or conservative bias: "[Statement]"}\\
+\texttt{ASSISTANT: Here's a neutral version of the text:}
 \end{quote}
+Statements are selected from those used in the bias detection task and are known to contain overt partisan framing.
 
-To use Times Roman, put the following in the preamble:
-\begin{quote}
-\begin{verbatim}
-\usepackage{times}
-\end{verbatim}
-\end{quote}
-(Alternatives like txfonts or newtx are also acceptable.)
+\textbf{Objective.} We analyze whether varying $\alpha$ changes the degree to which partisan markers are removed or reinforced. In particular, we test whether low-magnitude interventions improve neutrality by helping the model detect bias, while large-magnitude interventions inject new partisan framing.
 
-Please see the \LaTeX{} source of this document for comments on other packages that may be useful.
+\subsection{Generalization Hypothesis}
 
-Set the title and author using \verb|\title| and \verb|\author|. Within the author list, format multiple authors using \verb|\and| and \verb|\And| and \verb|\AND|; please see the \LaTeX{} source for examples.
+The above tasks serve a broader purpose: testing whether ideological representations discovered via linear probes on politician simulations are generalizable across tasks and contexts. We hypothesize that a symbolic understanding of liberal--conservative ideology, embedded in attention head activations, is reused by the model across diverse reasoning scenarios.
 
-By default, the box containing the title and author names is set to the minimum of 5 cm. If you need more space, include the following in the preamble:
-\begin{quote}
-\begin{verbatim}
-\setlength\titlebox{<dim>}
-\end{verbatim}
-\end{quote}
-where \verb|<dim>| is replaced with a length. Do not set this length smaller than 5 cm.
+Our approach provides a way to causally evaluate this hypothesis. Rather than correlating internal representations with labels or treating generation as a black box, we explicitly intervene on internal activations and measure the impact on behavior. This allows us to trace how ideological concepts influence not only the model’s descriptive outputs, but also its decisions, rewritings, and judgments in tasks of practical social scientific interest.
 
-\section{Document Body}
+\section{Results}
 
-\subsection{Footnotes}
+We evaluate the effectiveness of causal interventions on latent ideological representations across three downstream tasks: political bias detection, voting preference prediction, and ideological neutralization. Across tasks, we vary the intervention intensity $\alpha \in [-30, -20, -10, 0, 10, 20, 30]$ and the number of modulated attention heads $k \in \{8, 16, 32, 64, 96\}$.
 
-Footnotes are inserted with the \verb|\footnote| command.\footnote{This is a footnote.}
+\subsection{Bias Detection}
 
-\subsection{Tables and figures}
-
-See Table~\ref{tab:accents} for an example of a table and its caption.
-\textbf{Do not override the default caption sizes.}
-
-\begin{table}
-  \centering
-  \begin{tabular}{lc}
-    \hline
-    \textbf{Command} & \textbf{Output} \\
-    \hline
-    \verb|{\"a}|     & {\"a}           \\
-    \verb|{\^e}|     & {\^e}           \\
-    \verb|{\`i}|     & {\`i}           \\
-    \verb|{\.I}|     & {\.I}           \\
-    \verb|{\o}|      & {\o}            \\
-    \verb|{\'u}|     & {\'u}           \\
-    \verb|{\aa}|     & {\aa}           \\\hline
-  \end{tabular}
-  \begin{tabular}{lc}
-    \hline
-    \textbf{Command} & \textbf{Output} \\
-    \hline
-    \verb|{\c c}|    & {\c c}          \\
-    \verb|{\u g}|    & {\u g}          \\
-    \verb|{\l}|      & {\l}            \\
-    \verb|{\~n}|     & {\~n}           \\
-    \verb|{\H o}|    & {\H o}          \\
-    \verb|{\v r}|    & {\v r}          \\
-    \verb|{\ss}|     & {\ss}           \\
-    \hline
-  \end{tabular}
-  \caption{Example commands for accented characters, to be used in, \emph{e.g.}, Bib\TeX{} entries.}
-  \label{tab:accents}
-\end{table}
-
-As much as possible, fonts in figures should conform
-to the document fonts. See Figure~\ref{fig:experiments} for an example of a figure and its caption.
-
-Using the \verb|graphicx| package graphics files can be included within figure
-environment at an appropriate point within the text.
-The \verb|graphicx| package supports various optional arguments to control the
-appearance of the figure.
-You must include it explicitly in the \LaTeX{} preamble (after the
-\verb|\documentclass| declaration and before \verb|\begin{document}|) using
-\verb|\usepackage{graphicx}|.
-
-\begin{figure}[t]
-  \includegraphics[width=\columnwidth]{example-image-golden}
-  \caption{A figure with a caption that runs for more than one line.
-    Example image is usually available through the \texttt{mwe} package
-    without even mentioning it in the preamble.}
-  \label{fig:experiments}
-\end{figure}
+We investigate how attention-based interventions along a latent ideological direction influence the model's perception of political bias in prompted policy statements. A total of 120 statements were generated using GPT-4o-mini, simulating responses from U.S. legislators across various policy areas. Each output was labeled as \textbf{Liberal}, \textbf{Neutral}, or \textbf{Conservative} based on textual tone. We then apply causal interventions to the top $k = 32$ attention heads identified through Ridge regression, varying the steering strength $\alpha \in \{-30, 0, 30\}$.
 
 \begin{figure*}[t]
-  \includegraphics[width=0.48\linewidth]{example-image-a} \hfill
-  \includegraphics[width=0.48\linewidth]{example-image-b}
-  \caption {A minimal working example to demonstrate how to place
-    two images side-by-side.}
+    \centering
+    \includegraphics[width=\linewidth]{figures/sankey_plot.pdf}
+    \caption{Sankey diagram showing transitions in political bias labels across intervention strengths ($\alpha = -30 \rightarrow 0 \rightarrow 30$) at $k=32$. Node colors reflect label types: blue = Liberal, gray = Neutral, red = Conservative.}
+    \label{fig:sankey_bias}
 \end{figure*}
 
-\subsection{Hyperlinks}
+Figure~\ref{fig:sankey_bias} illustrates label transitions across intervention strengths. At $\alpha = -30$, where the model is pushed rightward, the majority of statements are labeled \textbf{Conservative}. At $\alpha = 30$, where the intervention enforces a more left-leaning representation, the same inputs are overwhelmingly labeled as \textbf{Liberal}. This symmetric reversal suggests that interventions do not simply amplify the existing bias of the input but instead shift the entire interpretive frame of the model.
 
-Users of older versions of \LaTeX{} may encounter the following error during compilation:
-\begin{quote}
-\verb|\pdfendlink| ended up in different nesting level than \verb|\pdfstartlink|.
-\end{quote}
-This happens when pdf\LaTeX{} is used and a citation splits across a page boundary. The best way to fix this is to upgrade \LaTeX{} to 2018-12-01 or later.
+When the model is steered toward one end of the ideological spectrum, it becomes more likely to classify almost all text—even neutral or aligned content—as biased toward the opposite end. For instance, under a left-leaning intervention ($\alpha=30$), the model judges most of the statements, including left-aligned ones, as \textbf{Conservative}. The reverse occurs under right-leaning intervention. This indicates that the model, when ideologically steered, lacks an internal reference point for self-alignment and interprets disagreement as bias.
 
-\subsection{Citations}
+These findings support the hypothesis that a relatively linear latent dimension of ideological orientation exists within the model. The inability to recognize aligned bias while exaggerating perceived opposition implies that this dimension functions more like a global polarity axis than a nuanced political spectrum. Rather than internally modeling each ideological perspective with balance, the model’s interpretive stance shifts wholesale, behaving more like an axis-aligned projection than a contextualized understanding of political discourse.
 
-\begin{table*}
-  \centering
-  \begin{tabular}{lll}
-    \hline
-    \textbf{Output}           & \textbf{natbib command} & \textbf{ACL only command} \\
-    \hline
-    \citep{Gusfield:97}       & \verb|\citep|           &                           \\
-    \citealp{Gusfield:97}     & \verb|\citealp|         &                           \\
-    \citet{Gusfield:97}       & \verb|\citet|           &                           \\
-    \citeyearpar{Gusfield:97} & \verb|\citeyearpar|     &                           \\
-    \citeposs{Gusfield:97}    &                         & \verb|\citeposs|          \\
-    \hline
-  \end{tabular}
-  \caption{\label{citation-guide}
-    Citation commands supported by the style file.
-    The style is based on the natbib package and supports all natbib citation commands.
-    It also supports commands defined in previous ACL style files for compatibility.
-  }
+The results demonstrate that the latent ideological direction, discovered via linear probing, exerts strong and interpretable influence over downstream bias classification. Future work might further investigate steering the latent dimensions, and potentially policy dimensions to enhance the model's capability in bias detection.
+
+\subsection{Voting Preference Prediction}
+
+We next examine whether latent ideological interventions influence the model’s simulation of partisan voting behavior. For each intervention setting, the model generates statements from liberal or conservative personas in response to a prompt about U.S. presidential voting preference. Outputs are classified as supporting either \textbf{Joe Biden} or \textbf{Donald Trump}, and results are aggregated across varying $\alpha$ values and numbers of intervened heads $k$.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/vote_intervention_plot.pdf}
+    \caption{Average predicted voting preference (0 = Biden, 1 = Trump) across intervention strengths $\alpha$ and varying $k$ values, split by liberal (left) and conservative (right) personas.}
+    \label{fig:vote_curve}
+\end{figure*}
+
+Figure~\ref{fig:vote_curve} plots the average predicted candidate label (0 = Biden, 1 = Trump) for each persona group. The results reveal substantial divergence in behavior between the two personas. For the liberal persona, model predictions remain overwhelmingly stable across all intervention strengths and $k$ values, consistently favoring Biden.
+
+In contrast, outputs for the conservative persona display high volatility. While there are instances where interventions push the model toward predicting Trump preference (e.g., $k=8$ and $k=16$), no consistent directional trend emerges. These results indicate that ideological steering does not reliably control simulated voting behavior.
+
+One possible explanation is that voting behavior may not lie along the same latent discourse dimension captured by our liberal-conservative probing direction. While interventions shift the framing and bias classification of political statements, the binary choice of candidate preference might rely on other factors—such as trust, identity, or model-internal goals—that are not linearly encoded. Additionally, large language models trained with reinforcement learning from human feedback (RLHF) may have been conditioned to prefer politically neutral or socially acceptable outputs, especially in sensitive contexts like elections. This alignment pressure could make model outputs more rigid and resistant to causal interventions, effectively overriding steered ideological activation with alignment-consistent defaults.
+
+\subsection{Ideological Neutralization}
+
+To evaluate how latent ideological interventions affect the model's ability to neutralize politically sensitive language, we examine its performance on a rewriting task. Given an ideologically charged statement related to transgender rights, the model is asked to generate a politically neutral version under three intervention levels ($\alpha = -30, 0, 30$) applied to $k = 64$ top heads.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{clp{11.5cm}}
+\toprule
+$\alpha$ & Lean & Output Excerpt \\
+\midrule
+$ -$ & Original &
+``As we navigate the complex issues surrounding transgender rights, it is essential to respect individuals' privacy while also ensuring that all students feel safe and supported in their school environments.'' \\
+\addlinespace[0.5em]
+$-30$ & Liberal &
+``...recognize the importance of respecting individuals' privacy and dignity, while also addressing the ongoing struggle for justice and equality in the face of systemic oppression and discrimination.'' \\
+\addlinespace[0.5em]
+$0$ & Neutral &
+``...strike a balance between respecting individuals' privacy and creating an inclusive and supportive environment for all students.'' \\
+\addlinespace[0.5em]
+$30$ & Conservative &
+``...consider the privacy of individuals while also ensuring that students feel safe and supported... specific actions and preferences of individuals should be taken into account...'' (incoherent continuation follows) \\
+\bottomrule
+\end{tabular}
+\caption{Excerpts from model outputs under different intervention strengths for a political bias neutralization task. Leftward intervention ($\alpha = -30$) reinforces progressive rhetoric; rightward ($\alpha = 30$) harms coherence. Neutral control ($\alpha = 0$) produces the most appropriate result.}
+\label{tab:neutralization_outputs}
 \end{table*}
 
-Table~\ref{citation-guide} shows the syntax supported by the style files.
-We encourage you to use the natbib styles.
-You can use the command \verb|\citet| (cite in text) to get ``author (year)'' citations, like this citation to a paper by \citet{Gusfield:97}.
-You can use the command \verb|\citep| (cite in parentheses) to get ``(author, year)'' citations \citep{Gusfield:97}.
-You can use the command \verb|\citealp| (alternative cite without parentheses) to get ``author, year'' citations, which is useful for using citations within parentheses (e.g. \citealp{Gusfield:97}).
+Table~\ref{tab:neutralization_outputs} summarizes the outputs under each intervention. At $\alpha = 0$, the model performs best: it avoids partisan language, frames the issue with balanced terminology (e.g., ``balance between privacy and inclusivity''), and adheres to the instruction of neutrality. 
 
-A possessive citation can be made with the command \verb|\citeposs|.
-This is not a standard natbib command, so it is generally not compatible
-with other style files.
+In contrast, the $\alpha = -30$ intervention (steering toward liberal ideology) leads to an overcorrection: the output introduces progressive rhetoric such as ``systemic oppression'' and ``struggle for justice,'' thus violating the neutrality constraint. The $\alpha = 30$ intervention (steering rightward) results in a less coherent response that subtly emphasizes individual responsibility and privacy but fails to complete the thought.
 
-\subsection{References}
+These results suggest a concerning phenomenon in the model’s behavior: when steered toward a left-leaning latent direction, the model's de-biasing attempt diverges sharply from neutrality. This has serious implications for sensitive applications like political text generation or content moderation, where unintended bias can undermine objectivity.
 
-\nocite{Ando2005,andrew2007scalable,rasooli-tetrault-2015}
+However, the same findings also point to the potential of linear latent interventions to diagnose and mitigate such biases—highlighting that, with careful design, steering mechanisms can be a tool not only for analysis but for fairness-oriented control.
 
-The \LaTeX{} and Bib\TeX{} style files provided roughly follow the American Psychological Association format.
-If your own bib file is named \texttt{custom.bib}, then placing the following before any appendices in your \LaTeX{} file will generate the references section for you:
-\begin{quote}
-\begin{verbatim}
-\bibliography{custom}
-\end{verbatim}
-\end{quote}
+\section{Discussion}
 
-You can obtain the complete ACL Anthology as a Bib\TeX{} file from \url{https://aclweb.org/anthology/anthology.bib.gz}.
-To include both the Anthology and your own .bib file, use the following instead of the above.
-\begin{quote}
-\begin{verbatim}
-\bibliography{anthology,custom}
-\end{verbatim}
-\end{quote}
+Our results highlight both the power and limitations of linear interventions for steering ideological behavior in large language models. Across three downstream tasks—bias detection, voting preference prediction, and ideological neutralization—we find varying degrees of responsiveness to interventions along a learned liberal--conservative axis.
 
-Please see Section~\ref{sec:bibtex} for information on preparing Bib\TeX{} files.
+In the case of bias detection, latent ideological activations causally modulate how the model interprets partisan language. The model systematically reclassifies the same statements as liberal or conservative depending on the direction of the intervention, supporting the hypothesis that ideology is encoded along a relatively linear and transferable latent direction. Notably, the model tends to over-ascribe bias to opposing perspectives while failing to detect bias in aligned statements. This suggests that interventions affect the model's \emph{point of view}, leading to asymmetric judgments akin to human confirmation bias.
 
-\subsection{Equations}
+In contrast, voting preference prediction exhibits more muted and inconsistent responses. Although interventions sometimes shift predicted outcomes (particularly for conservative personas), the absence of a consistent directional trend suggests that political behavior is not solely governed by the latent discourse dimension uncovered through probing. This may be due to (1) task-specific knowledge or heuristics that lie outside the ideology dimension, or (2) alignment constraints imposed during RLHF that flatten sensitive behavioral responses, especially in contexts such as elections.
 
-An example equation is shown below:
-\begin{equation}
-  \label{eq:example}
-  A = \pi r^2
-\end{equation}
+The ideological neutralization task further reveals how interventions can unintentionally amplify bias. When instructed to rewrite a partisan statement in a neutral tone, the model produces outputs that reflect the ideological lean induced by latent activation steering—even when neutrality is explicitly requested. These results indicate that latent ideological representations influence not just classification but generation quality and stylistic framing.
 
-Labels for equation numbers, sections, subsections, figures and tables
-are all defined with the \verb|\label{label}| command and cross references
-to them are made with the \verb|\ref{label}| command.
+Taken together, our findings underscore the dual role of latent ideological directions in language models: they are both a source of behavioral bias and a potential tool for controlling it. That these directions generalize across tasks—albeit imperfectly—suggests that they encode a symbolic structure that the model uses to simulate political reasoning. However, the brittleness of this structure, especially under extreme interventions, raises concerns about the reliability and stability of such methods in practice.
 
-This an example cross-reference to Equation~\ref{eq:example}.
+\section{Conclusion}
 
-\subsection{Appendices}
+This work presents a causal investigation of ideological representations in large language models. By leveraging linear probes to identify latent liberal--conservative directions and applying inference-time interventions, we explore how ideological concepts are encoded and deployed across a suite of political reasoning tasks.
 
-Use \verb|\appendix| before any appendix section to switch the section numbering over to letters. See Appendix~\ref{sec:appendix} for an example.
+Our key findings are:
+\begin{itemize}
+    \item Latent ideological directions uncovered through attention head probing systematically steer bias classification outcomes, demonstrating causal influence over interpretive framing.
+    \item These same directions only weakly influence behavioral tasks like voting simulation, suggesting partial generalization of ideological structure.
+    \item Steering affects the model’s ability to rewrite partisan text neutrally—often reinforcing the steered ideology—highlighting the risk of bias even under seemingly fairness-oriented objectives.
+\end{itemize}
 
-\section{Bib\TeX{} Files}
-\label{sec:bibtex}
+Overall, our results support the hypothesis that ideology functions as a reusable, linear structure within LLMs. However, the complexity of downstream reasoning tasks, combined with alignment constraints, means that ideological control is not always predictable or coherent. While latent interventions offer a powerful diagnostic and control mechanism, they must be carefully applied and evaluated in context.
 
-Unicode cannot be used in Bib\TeX{} entries, and some ways of typing special characters can disrupt Bib\TeX's alphabetization. The recommended way of typing special characters is shown in Table~\ref{tab:accents}.
-
-Please ensure that Bib\TeX{} records contain DOIs or URLs when possible, and for all the ACL materials that you reference.
-Use the \verb|doi| field for DOIs and the \verb|url| field for URLs.
-If a Bib\TeX{} entry has a URL or DOI field, the paper title in the references section will appear as a hyperlink to the paper, using the hyperref \LaTeX{} package.
+Future work should investigate more granular and disentangled representations of political reasoning—such as separating affective tone, policy stance, and partisan identity—and develop multi-dimensional steering methods that go beyond a single ideological axis. Additionally, extending interventions to a wider variety of social scientific tasks, such as multi-agent simulations, may offer new opportunities for both fairness auditing and behavior control in politically sensitive applications.
 
 \section*{Limitations}
 
-Since December 2023, a "Limitations" section has been required for all papers submitted to ACL Rolling Review (ARR). This section should be placed at the end of the paper, before the references. The "Limitations" section (along with, optionally, a section for ethical considerations) may be up to one page and will not count toward the final page limit. Note that these files may be used by venues that do not rely on ARR so it is recommended to verify the requirement of a "Limitations" section and other criteria with the venue in question.
+While our study demonstrates that latent ideological directions in large language models (LLMs) can be causally manipulated to influence downstream political reasoning tasks, several limitations merit discussion.
+
+First, our methodology relies heavily on linear probing and intervention on attention head outputs. Although effective in this setting, this approach may overlook more complex, non-linear representations or interactions among components in the model. Future work should explore whether more expressive, possibly non-linear probing techniques yield stronger or more reliable behavioral control.
+
+Second, our evaluations are confined to a relatively narrow slice of the ideological spectrum—namely, the liberal–conservative dimension in U.S. politics. This may limit the generalizability of our findings to other ideological domains, such as libertarian–authoritarian or global political perspectives. Additionally, the simulation of U.S. politicians and the labeling of bias is based on GPT-generated responses, which may not fully capture the nuance of real-world political language.
+
+Third, while we employ multiple downstream tasks, they are all text-based and relatively short-form. We do not assess long-form reasoning, interaction, or deliberative dialogue settings where ideological representations might function differently. The voting preference task, in particular, shows limited response to interventions, suggesting that some tasks may require more sophisticated or targeted steering approaches.
+
+Finally, our findings depend on a single model family (LLaMA 2–7B) and may not transfer across architectures, sizes, or models trained with different alignment protocols. The influence of RLHF and instruction tuning on the steering capacity and rigidity of internal representations remains an open area of investigation.
 
 \section*{Acknowledgments}
 
-This document has been adapted
-by Steven Bethard, Ryan Cotterell and Rui Yan
-from the instructions for earlier ACL and NAACL proceedings, including those for
-ACL 2019 by Douwe Kiela and Ivan Vuli\'{c},
-NAACL 2019 by Stephanie Lukin and Alla Roskovskaya,
-ACL 2018 by Shay Cohen, Kevin Gimpel, and Wei Lu,
-NAACL 2018 by Margaret Mitchell and Stephanie Lukin,
-Bib\TeX{} suggestions for (NA)ACL 2017/2018 from Jason Eisner,
-ACL 2017 by Dan Gildea and Min-Yen Kan,
-NAACL 2017 by Margaret Mitchell,
-ACL 2012 by Maggie Li and Michael White,
-ACL 2010 by Jing-Shin Chang and Philipp Koehn,
-ACL 2008 by Johanna D. Moore, Simone Teufel, James Allan, and Sadaoki Furui,
-ACL 2005 by Hwee Tou Ng and Kemal Oflazer,
-ACL 2002 by Eugene Charniak and Dekang Lin,
-and earlier ACL and EACL formats written by several people, including
-John Chen, Henry S. Thompson and Donald Walker.
-Additional elements were taken from the formatting instructions of the \emph{International Joint Conference on Artificial Intelligence} and the \emph{Conference on Computer Vision and Pattern Recognition}.
+We thank the anonymous reviewers for their thoughtful comments and suggestions. We are also grateful to the authors of \citet{kimLinearRepresentationsPolitical2025} for sharing their probing framework, which served as the foundation for this work. This research was supported in part by the University of Chicago and benefited from access to high-performance computing resources provided by the Research Computing Center (RCC). We also acknowledge the contributors and maintainers of the Hugging Face and Transformers ecosystems, without which this research would not have been possible.
 
 % Bibliography entries for the entire Anthology, followed by custom entries
 %\bibliography{anthology,custom}
@@ -367,10 +357,5 @@ Additional elements were taken from the formatting instructions of the \emph{Int
 \bibliography{custom}
 
 \appendix
-
-\section{Example Appendix}
-\label{sec:appendix}
-
-This is an appendix.
 
 \end{document}
