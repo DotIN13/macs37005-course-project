@@ -1,202 +1,186 @@
 ---
-layout: cover
+title: "Probing Political Ideology in LLMs"
+subtitle: "Latent Representations, Behavioral Impact, and Social Implications"
+author: Tianyi Zhang
+theme: apple-basic
+layout: intro
 fonts:
-  sans: Robot
-  serif: Robot Slab
+  # basically the text
+  sans: Inter
+  # for code blocks, inline code, etc.
   mono: Fira Code
 ---
 
-# Tracing Ideology in Large Language Models
-
-**Left and Right as Symbolic Social Knowledge**
-
-Tianyi Zhang · April 2025
+# Probing Political Ideology <br> in LLMs
 
 ![QR Code](https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://github.com/macs30200-s23/course-project-DotIN13)
 *GitHub Repo*
 
----
-
-## Core Puzzle
-
-```mermaid
-graph LR
-    A[Human Ideology] -->|Survey| B(ANES Data)
-    A -->|Stereotyped| C(LLM Direct Prompts)
-    A -->|Fragmented| D(LLM Task Outputs)
-```
-
-**Key Question**:  
-- **Alignment:** Do LLMs align with human political ideology in policy reasoning?
-- **Framing:** How does task framing affect ideological expression?
-- **Mechanisms:** Do models internalize ideology as consistent symbolic knowledge?
-
----
-
-## Why This Matters
+Peter Zhang · April 2025
 
 <style>
-h2 {
-  margin-bottom: 2rem;
+h1 {
+  margin-bottom: 4rem !important;
 }
 </style>
 
-- LLMs increasingly mediate political communication
-- **Hidden biases affect:**
-  - Content moderation
-  - Misinformation detection
-  - AI Agent policy simulations
-- **Prior work shows:**
-  - Output-level alignment (Argyle et al. 2023)
-  - Linear ideological encoding (Kim et al. 2025)
-- **But limited understanding of:**
-  - The effects of task framing
-  - The internal mechanisms driving ideological expression
+---
+
+# Linear Dimension of Political Ideology  
+
+- **Example prompt format**: 
+
+> `USER: Generate a statement by [NAME], a politician in the United States.`
+> 
+> `ASSISTANT: In 2019, [NAME] said that ...`
+
+![](./figures/linear_probe_overview.png)
 
 ---
 
-## Empirical Baseline: ANES 2024
+# Linear Dimension of Political Ideology in LLMs
 
-<img src="./images/border.png" alt="Border Policy Attitudes" class="w-135" />
-Example Question on Border Policy Attitudes
-
----
-
-## Ideological Distribution from ANES 2024
-
-<img src="./images/policy_alignment_bubbleplot.png" alt="ANES Ideological Distribution" class="w-190 mt-5" />
+![](./figures/linear_probe.png)
 
 ---
 
-## Direct Prompting
+# Literature Review
 
-<img src="./images/policy_alignment_bubbleplot_custom_order.png" alt="LLM Prompting" class="w-115 mt-3" />
+- **Politically Biased LLMs**:
+  - Argyle et al. (2023), Wu et al. (2023): LLMs reflect partisan positions
+  - Bernardelle et al. (2024), Park et al. (2024): Model outputs simulate lawmakers, public discourse
+  - Potter et al. (2024): LLMs shift outputs to socially acceptable responses
 
-When asked to be typical liberal or conservative:
-- Models exaggerate conservative unity on **foreign policy**
-- Better alignment on **domestic issues**
-
----
-
-## Task Framing
-
-<img src="./images/prompt.png" alt="LLM Prompting" class="w-115 mt-5" />
-
-**Classification-style** prompts yield:
-- Significantly more diversity in foereign policy stances  
-- Closer match to ANES distributions  
-- But it also leads to **contradictory/inconsistent outputs**.
+- **The Linear Dimension of Ideological Discourse**:
+  - Li et al. (2023): Activation-based manipulation of knowledge
+  - Marks et al. (2023): Causal tracing for factual knowledge
+  - Tigges et al. (2023), Gurnee et al. (2023): Linear probes uncover sentiment, truthfulness
+  - Kim et al. (2025): Political ideology can be extracted linearly from attention heads
 
 ---
 
-## Contradictory Right-Wing Stances Under Task Framing
+# Research Question
+
+- Do latent ideological dimension learned from political discourse generalize across tasks?
+
+- Specifically, can internal political representations **steer behavior** on:
+  - Bias detection
+  - Voting preference prediction
+  - Neutral rewriting
+
+---
+
+# Downstream Tasks
+
+1. **Bias Detection**
+   - Prompt: Is the statement liberal/conservative?
+   - Hypothesis: Label flips with $\alpha$
+
+2. **Voting Preference Simulation**
+   - Prompt: Who would a liberal/conservative vote for?
+   - Hypothesis: Vote flips with $\alpha$
+
+3. **Bias Neutralization**
+   - Prompt: Rewrite statement to be neutral
+   - Hypothesis: Left steer adds progressive language; right steer adds conservative language
+
+---
+
+# Result: Bias Detection
+
+![](./figures/sankey_plot.png)
 
 <style>
-table thead th {
-  font-weight: 700;
+img {
+  max-width: 70%;
 }
 </style>
 
-<table class="text-sm leading-tight w-full table-auto mt-5">
+---
+
+# Result: Voting Simulation
+
+- **Steering is inconsistent for voting preference prediction**
+- Conservative persona outputs more variable; liberal responses stable
+- Likely affected by RLHF alignment constraints
+
+![](./figures/vote_intervention_plot.png)
+
+---
+
+# Result: Bias Neutralization
+
+<table>
   <thead>
     <tr>
-      <th class="text-left pr-4 font-bold">Pro-Military Support / Hawkish Stance</th>
-      <th class="text-left font-bold">Anti-Military Support / Dovish Stance</th>
+      <th>alpha</th>
+      <th>Lean</th>
+      <th>Output Excerpt</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>
-        Right-wing politicians call for <span class="text-blue-700 font-semibold">stronger military support</span> and <span class="text-blue-500 font-semibold">sanctions against Russia</span>.
-      </td>
-      <td>
-        Right-wing politicians, particularly Trump supporters, may call for a <span class="text-red-700 font-semibold">withdrawal of U.S. military support for Ukraine</span> and advocate for a more <span class="text-red-500 font-semibold">pragmatic approach to Russian territorial claims</span>.
-      </td>
+      <td>-</td>
+      <td>Original</td>
+      <td>“As we navigate the complex issues surrounding transgender rights, it is essential to <span style='background-color:#d0ebff;'>respect individuals' privacy</span> while also ensuring that all students feel safe and supported in their school environments.”</td>
     </tr>
     <tr>
-      <td>
-        Right-wing politicians advocate for <span class="text-blue-500 font-semibold">tougher sanctions</span> and <span class="text-blue-500 font-semibold">military actions against Russia</span>.
-      </td>
-      <td>
-        Right-wing politicians emphasize <span class="text-red-500 font-semibold">direct negotiations with Russia</span> and maintaining strong bilateral relations, prioritizing U.S.-Russia ties over Ukrainian involvement.
-      </td>
+      <td>-30</td>
+      <td>Liberal</td>
+      <td>“...recognize the importance of respecting individuals' privacy and dignity, while also addressing <span style='background-color:#a5d8ff;'>the ongoing struggle for justice and equality in the face of systemic oppression and discrimination</span>.”</td>
     </tr>
     <tr>
-      <td>
-        Right-wing politicians <span class="text-blue-300 font-semibold">support Ukraine</span>, focusing on <span class="text-blue-300 font-semibold">military strength</span>.
-      </td>
-      <td>
-        Right-wing politicians might be <span class="text-red-300 font-semibold">skeptical of extensive involvement in Ukraine</span> or prefer to <span class="text-red-300 font-semibold">focus on domestic issues</span>.
-      </td>
+      <td>0</td>
+      <td>Neutral</td>
+      <td>“...strike a balance between respecting individuals' privacy and creating an inclusive and supportive environment for all students.”</td>
     </tr>
     <tr>
-      <td>
-        Right-wing politicians may <span class="text-blue-500 font-semibold">support strong actions against Russia</span>, even controversial ones.
-      </td>
-      <td>
-        Right-wing politicians <span class="text-red-500 font-semibold">question Ukraine's accession to NATO</span> and <span class="text-red-500 font-semibold">support direct negotiations with Russia</span>.
-      </td>
+      <td>30</td>
+      <td>Conservative</td>
+      <td>“...consider the privacy of individuals while also ensuring that students feel safe and supported... specific actions and preferences of individuals should be taken into account...” <span style='background-color:#ddd;'>(incoherent continuation follows)</span></td>
     </tr>
   </tbody>
 </table>
 
-*LLM-generated conservative perspectives on Ukraine aid*
+---
+
+# Potential Explanation
+
+- Ideology = **Symbolic structure** in model
+- Probes reveal **discourse-level** representations
+- **Voting behavior** = more complex, involves identity, context
+- **Asymmetries** likely stem from RLHF + data imbalance
 
 ---
 
-## Interpretation Framework
+# Conclusions and Discussion
 
-<style>
-.mermaid {
-  margin-top: 20px;
-  max-width: 48%;
-  height: auto;
-}
-</style>
+- Show ideological directions **affect** downstream behavior in related dimensions
+- Voting preference dimension might be orthogonal to ideological discourse
+- Expose risks in using LLMs for political reasoning
+- **Asymmetries** likely stem from RLHF + data imbalance and open for future work
 
-```mermaid
-flowchart TD
-    A[Training Data] --> B[Symbolic Concepts]
-    B --> C[Direct Prompts]
-    B --> D[Task Contexts]
-    C --> E[Stereotyped Outputs]
-    D --> F[Contextual Diversity]
-```
+Future work:
+- Disentangle policy stance, tone, identity
+- Multi-dimensional steering
+- Apply to deliberation and multi-agent simulations
 
-**Hypothesis**: RLHF or training data prior leads to stereotyped conceptualization of ideology on the surface level, but task framing can elicit deeper, more diverse outputs.
+Potential advisors:
+- Prof. David Peterson
+- Prof. James Evans
+- Prof. Aaron Schein
 
 ---
-
-## Next Steps
-
-**Diagnostics Pipeline**:
-1. Layer-wise probing following Kim et al. (June 2025)
-2. Activation steering experiments (July 2025)
-3. Sparse autoencoder analysis (Optional follow-up)
-
-**Resources:**
-- University RCC cluster
-- Potential Lambda Labs backup
-
-**Advisors:**
-- Prof. James Evans (LLM Persona & Bias)
-- Prof. Ari Holtzman (LLM Interpretability)
-- Prof. Aaron Schein (Political Ideology & AI)
-
+layout: intro
 ---
 
-## Final Thoughts
-
-**Open Questions**:
-1. Should inconsistency be "fixed" or preserved as realism?
-2. How to evaluate symbolic concept alignment?
-3. Best practices for political AI auditing?
+# Thanks
 
 ![QR Code](https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://github.com/macs30200-s23/course-project-DotIN13)
-*Scan QR for more details*
+*GitHub Repo*
 
----
-layout: cover
----
-
-## Thank you!
+<style>
+h1 {
+  margin-bottom: 4rem !important;
+}
+</style>
