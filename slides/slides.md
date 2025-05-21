@@ -158,7 +158,7 @@ img {
 - Show ideological directions **affect** downstream behavior in related dimensions
 - Voting preference dimension might be orthogonal to ideological discourse
 - Expose risks in using LLMs for political reasoning
-- **Asymmetries** likely stem from RLHF + data imbalance and open for future work
+- When human ideological distributions are imbalanced and complex, how did the LLMs learn to represent them in a linear way?
 
 Future work:
 - Disentangle policy stance, tone, identity
