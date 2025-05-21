@@ -1501,6 +1501,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@slidev/theme-apple-basic@npm:^0.25.1":
+  version: 0.25.1
+  resolution: "@slidev/theme-apple-basic@npm:0.25.1"
+  dependencies:
+    "@slidev/types": "npm:^0.47.0"
+    codemirror-theme-vars: "npm:^0.1.2"
+    prism-theme-vars: "npm:^0.2.4"
+  checksum: 10c0/ae5c90144704f48ce2895f1d9e07f618c51f70bd9f91979cdec773b320e28296d31e1c37e07ae246e04e99b3a4613ec0b80aa525f8f405ae49d74ec8d62815d9
+  languageName: node
+  linkType: hard
+
 "@slidev/theme-default@npm:latest":
   version: 0.25.0
   resolution: "@slidev/theme-default@npm:0.25.0"
@@ -1545,6 +1556,13 @@ __metadata:
     vue: "npm:^3.5.13"
     vue-router: "npm:^4.5.0"
   checksum: 10c0/510de48640192e1945a94e2d511fd4371f020dbab2a04b098dbb9117fe2c49d053f6a2ad32b9069dedc7eaee6360ca07974bee23430633f8c78aafc59b883cb7
+  languageName: node
+  linkType: hard
+
+"@slidev/types@npm:^0.28.9":
+  version: 0.28.10
+  resolution: "@slidev/types@npm:0.28.10"
+  checksum: 10c0/60e416576af0217cc1b07153b40a97c62e540c4649f875f390ee88c187608c52a24ea8961125038b3ac266ee94b75e3b4eaa65335bf7e66e747a65264d5da219
   languageName: node
   linkType: hard
 
@@ -3174,7 +3192,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"codemirror-theme-vars@npm:^0.1.2":
+"codemirror-theme-vars@npm:^0.1.1, codemirror-theme-vars@npm:^0.1.2":
   version: 0.1.2
   resolution: "codemirror-theme-vars@npm:0.1.2"
   checksum: 10c0/068354242d1b54104bc546896a3b55323253e35b3c2209ff1b3ea540caafb3d92bff67db060cf20383f42e68281f8c0d0e443ab6db5d604abe714a0214267098
@@ -6395,7 +6413,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"prism-theme-vars@npm:^0.2.4":
+"prism-theme-vars@npm:^0.2.2, prism-theme-vars@npm:^0.2.4":
   version: 0.2.5
   resolution: "prism-theme-vars@npm:0.2.5"
   checksum: 10c0/fd81eff15c6ba6b9fa9035534e7f2320699eb824b19787a1d5fbfb27879abceeba4924bb1d19315bb79b766dad0e041ae4c6f0b59ce58fa9bd8e5056a1f31035
@@ -6897,10 +6915,12 @@ __metadata:
   resolution: "slides@workspace:slides"
   dependencies:
     "@slidev/cli": "npm:^51.6.0"
+    "@slidev/theme-apple-basic": "npm:^0.25.1"
     "@slidev/theme-default": "npm:latest"
     "@slidev/theme-seriph": "npm:latest"
     playwright-chromium: "npm:^1.52.0"
     slidev-theme-academic: "npm:^2.1.0"
+    slidev-theme-geist: "npm:^0.8.1"
     vue: "npm:^3.5.13"
   languageName: unknown
   linkType: soft
@@ -6912,6 +6932,17 @@ __metadata:
     "@slidev/types": "npm:^0.29.2"
     unocss: "npm:^0.62.3"
   checksum: 10c0/dfa117ca566cb2e24f5212a2d442ddecf123fbd19f003cd3142846b97541c42aa1955ca1ffd5fe68b531d12a68a9ee21204bf0d4b7cff45b3b92451d850f6710
+  languageName: node
+  linkType: hard
+
+"slidev-theme-geist@npm:^0.8.1":
+  version: 0.8.1
+  resolution: "slidev-theme-geist@npm:0.8.1"
+  dependencies:
+    "@slidev/types": "npm:^0.28.9"
+    codemirror-theme-vars: "npm:^0.1.1"
+    prism-theme-vars: "npm:^0.2.2"
+  checksum: 10c0/2cd29eaae35d0f28c23b850b7e500479f5349e861e32a87d0da14a3c8c0d7d4a8e80e5019c4cba990167e621bca1ea9f528f08ee59ecd6b9fb84d93974824fef
   languageName: node
   linkType: hard
 

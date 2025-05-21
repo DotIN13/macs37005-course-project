@@ -6,6 +6,7 @@
   "author": "DotIN13 <dotin13@126.com>",
   "license": "MIT",
   "packageManager": "yarn@4.9.1",
+  "private": true,
   "workspaces": [
     "slides"
   ]
