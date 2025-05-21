@@ -42,7 +42,7 @@
 %
 % and set <dim> to something 5cm or larger.
 
-\title{Probing Ideology in Large Language Models:\break Empirical Evidences and Social Impact}
+\title{Probing Political Ideology in Large Language Models:\break How Latent Political Representations Generalize Across Tasks}
 
 % Author information can be set in various styles:
 % For several authors from the same institution:
@@ -112,33 +112,34 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-This document is a supplement to the general instructions for *ACL authors. It contains instructions for using the \LaTeX{} style files for ACL conferences.
-The document itself conforms to its own specifications, and is therefore an example of what your manuscript should look like.
-These instructions should be used both for papers submitted for review and for final versions of accepted papers.
+Large language models (LLMs) encode rich internal representations of political ideology, but it remains unclear how these representations contribute to model decision-making, and how these latent dimensions interact with one another. In this work, we investigate whether ideological directions identified via linear probes—specifically, those predicting DW-NOMINATE scores from attention head activations—influence model behavior in downstream political tasks. We apply inference-time interventions to steer a decoder-only transformer along learned ideological directions, and evaluate their effect on three tasks: political bias detection, voting preference simulation, and bias neutralization via rewriting. Our results show that learned ideological representations generalize well to bias detection, but not as well to voting simulations, suggesting that political ideology is encoded in multiple, partially disentangled latent structures. We also observe asymmetries in how interventions affect liberal versus conservative outputs, raising concerns about pretraining-induced bias and post-training alignment effects. This work highlights the risks of using biased LLMs for politically sensitive tasks, and calls for deeper investigation into the interaction of social dimensions in model representations, as well as methods for steering them toward fairer, more transparent behavior.
 \end{abstract}
 
 \section{Introduction}
 
 Large language models (LLMs) have demonstrated remarkable capacity to generate text that reflects a diverse range of subjective perspectives, including nuanced ideological stances on contentious political issues \citep{argyleOutOneMany2023, kimLinearRepresentationsPolitical2025, wuLargeLanguageModels2023a, lemensPositioningPoliticalTexts2025}. Recent work has shown that LLMs can simulate the political views of U.S. lawmakers and media outlets \citep{pmlr-v202-santurkar23a, bernardelleMappingInfluencingPolitical2024}, and that these views can often be linearly decoded from model activations using simple probes \citep{kimLinearRepresentationsPolitical2025, parkLinearRepresentationHypothesis2024}. Such findings suggest that high-level concepts like \textit{liberal--conservative} ideology are not just emergent in LLM outputs, but are encoded in discrete regions of the model’s internal activation space.
 
-While prior research has focused on detecting and monitoring these ideological encodings in generation tasks, less is known about whether these representations play a functional role in the model’s broader decision-making behavior. Specifically, can latent ideological dimensions isolated through probing be manipulated to alter the model's performance on downstream \textit{social scientific} tasks such as policy stance classification, issue framing, or political preference inference?
+While prior research has focused on detecting and monitoring these linear representations in diagnostic \citep{gurneeLanguageModelsRepresent2023, tiggesLinearRepresentationsSentiment2023} or text generation \citep{marksGeometryTruthEmergent2023, kimLinearRepresentationsPolitical2025} scenarios, less is known about whether these representations play a functional role in the model’s broader decision-making behavior \citep{ju-etal-2024-large}. Specifically, can latent ideological dimensions isolated through probing be manipulated to alter the model's performance on downstream \textit{social scientific} tasks such as political bias detection, voting preference simulation, and bias neutralization via rewriting?
 
-In this work, we investigate whether latent ideological directions, identified via linear probes on attention head activations, are \textit{functionally shared} across a range of political language tasks. We extend previous work by moving from \textbf{diagnostic probing} to \textbf{inference time intervention} \citep{liInferenceTimeInterventionEliciting2023}, systematically injecting targeted activations into the top-$k$ most predictive attention heads of decoder-only transformers. Our goal is not only to steer ideological slant in model outputs \citep{kimLinearRepresentationsPolitical2025}, but to assess whether these directions encode generalizable political reasoning that transfers across domains and prompt types.
+In this work, we investigate whether latent ideological directions, identified via linear probes on attention head activations, are functionally shared across a range of political reasoning tasks. We extend existing work by systematically intervening predictive attention heads in the decoder-only transformer model and assessing their impact across multiple downstream tasks. Our goal is not only to steer ideological framing, but to test whether these representations encode transferable political reasoning that holds across diverse task formats and decision contexts.
 
-To this end, we:
+To this end, we make the following contributions:
+
 \begin{itemize}
-    \item Train linear ridge probes on LLM activations to predict DW-NOMINATE scores from statements simulating U.S. lawmakers following \citet{kimLinearRepresentationsPolitical2025}.
-    \item Perform controlled interventions by scaling top-$k$ probe directions at generation time, measuring downstream shifts in prediction and framing behavior;
-    \item Evaluate whether the same linear dimensions contribute to task performance in political stance classification and ideological rewriting.
+    \item We demonstrate that latent ideological directions discovered through linear probes on LLM attention head activations generalize across tasks. Specifically, interventions along these directions alter the model’s perception of political bias, its simulated voting preferences, and its ability to rewrite partisan statements neutrally.
+    
+    \item We show that political ideology is not encoded as a single monolithic dimension. While the DW-NOMINATE direction effectively captures discourse-level framing, it fails to consistently influence behavioral outputs like vote simulation, indicating that multiple, partially disentangled ideological subspaces might exist within the model.
+    
+    \item We uncover asymmetries in how ideological interventions affect behavior. Leftward steering reinforces progressive framing even in neutrality tasks, while rightward interventions can degrade output coherence in certain cases. These imbalances suggest that the model's ideological representations are skewed, likely shaped by pretraining data and alignment procedures such as RLHF.
 \end{itemize}
 
 Our findings offer new evidence that political ideology in LLMs is encoded in a functionally linear and transferable manner, supporting not only the monitoring of model behavior but enabling precise control.
 
 \section{Related Work}
 
-\subsection{Political Behavior in Language Models}
+\subsection{Ideological Representations in LLMs}
 
-Large language models (LLMs) are increasingly employed to simulate human-like political behavior, replicate domain-specific attitudes, and support complex downstream applications such as multi-agent deliberation and political forecasting. Early studies demonstrated that LLMs can adopt partisan personas or reflect the ideological preferences of specific demographic subgroups under appropriate prompting conditions \citep{argyleOutOneMany2023, motokiMoreHumanHuman2024}. Subsequent work showed that models can emulate structured political attitudes across policy domains such as abortion, immigration, and foreign policy \citep{wuLargeLanguageModels2023a, ohaganMeasurementAgeLLMs2023}, enabling applications including debate agents \citep{costelloDurablyReducingConspiracy2024} and agent-based simulations of group polarization and opinion dynamics \citep{parkLinearRepresentationHypothesis2024, tornbergSimulatingSocialMedia2023, mouUnveilingTruthFacilitating2024}.
+Language models are increasingly employed to simulate human-like political behavior, replicate domain-specific attitudes, and support complex downstream applications such as multi-agent deliberation and political forecasting. Early studies demonstrated that LLMs can adopt partisan personas or reflect the ideological preferences of specific demographic subgroups under appropriate prompting conditions \citep{argyleOutOneMany2023, motokiMoreHumanHuman2024, potterHiddenPersuadersLLMs2024}. Subsequent work showed that models can emulate structured political attitudes across policy domains such as abortion, immigration, and foreign policy \citep{wuLargeLanguageModels2023a, ohaganMeasurementAgeLLMs2023}, enabling applications including debate agents \citep{costelloDurablyReducingConspiracy2024} and agent-based simulations of group polarization and opinion dynamics \citep{parkLinearRepresentationHypothesis2024, tornbergSimulatingSocialMedia2023, mouUnveilingTruthFacilitating2024}.
 
 Despite these advances, a persistent concern is that LLMs may encode internal ideological biases that silently influence reasoning and generation in ways that are not directly observable in outputs. These latent biases pose significant risks to the integrity of social simulations and decision-support tools that rely on faithful reproduction of diverse perspectives. Moreover, such biases are often resilient to post-hoc alignment techniques like instruction tuning or reinforcement learning from human feedback (RLHF). For example, \citet{guptaBiasRunsDeep2023} show that even when surface-level outputs are neutralized, internal representations can remain skewed and lead to distorted reasoning under persona conditioning. This raises critical questions about how ideological knowledge is encoded and how it can be meaningfully identified, interpreted, and controlled within the model’s internal structure.
 
@@ -146,15 +147,15 @@ Despite these advances, a persistent concern is that LLMs may encode internal id
 
 Probing methods have been widely used to identify whether neural network activations encode abstract concepts \citep{alainUnderstandingIntermediateLayers2016, belinkovProbingClassifiersPromises2022}. Linear probes are favored for interpretability, operating under the hypothesis that important semantic features correspond to linearly separable directions in the model’s representation space \citep{mikolov-etal-2013-linguistic, parkLinearRepresentationHypothesis2024}. Probing has revealed that LLMs encode sentiment, temporal reasoning, and spatial knowledge in such directions \citep{tiggesLinearRepresentationsSentiment2023, gurneeLanguageModelsRepresent2023, nandaEmergentLinearRepresentations2023, goldowsky-dillDetectingStrategicDeception2025}.
 
-Beyond diagnostic analysis, recent work explores inference-time intervention. \citet{liInferenceTimeInterventionEliciting2023} proposed methods for modifying specific vectors to steer output behavior, while \citet{marksGeometryTruthEmergent2023} introduced causal tracing to manipulate factual knowledge. A thought dimension was uncovered and steered to encourage model reasoning \citep{wangThoughtProbeClassifierGuidedThought2025}. \citet{kimLinearRepresentationsPolitical2025} extended these ideas to ideological dimensions, showing that scaling pre-trained political probes during generation steers model output leftward or rightward. However, existing evaluations are confined to textual output or persona imitation. It remains under-explored whether these ideological interventions affect model reasoning in broader social-scientific tasks, such as classification, rewriting, or misinformation detection.
+Beyond diagnostic analysis, recent work explores inference-time intervention. \citet{liInferenceTimeInterventionEliciting2023} proposed methods for modifying specific vectors to steer output behavior, while \citet{marksGeometryTruthEmergent2023} introduced causal tracing to manipulate factual knowledge. Other studies have identified and manipulated abstract latent dimensions—such as the “thought” dimension for enhanced model reasoning \citep{wangThoughtProbeClassifierGuidedThought2025}. \citet{kimLinearRepresentationsPolitical2025} further extended these ideas to ideological dimensions, showing that scaling pre-trained political probes during generation steers model output leftward or rightward. However, existing evaluations are confined to textual output or persona imitation. It remains under-explored whether these ideological interventions affect model reasoning in broader social-scientific tasks, such as bias detection, voting behavior prediction, or partisan-text rewriting.
 
-\subsection{Knowledge, Generalization, and Reasoning}
+\subsection{Generalizable Knowledge in LLMs}
 
-Recent research has increasingly focused on whether the internal representations of LLMs support structured reasoning and generalized knowledge application. While early studies emphasized factual recall and knowledge base completion \citep{petroniLanguageModelsKnowledge2019, liuOLMoTraceTracingLanguage2025}, newer work explores whether models internalize abstract reasoning patterns—such as moral decision-making, commonsense logic, and social inference \citep{ganguliCapacityMoralSelfCorrection2023, sapSocialBiasFrames2020}. Complementary research has further proposed that knowledge itself may be encoded as low-dimensional latent directions within model representations \citep{ju-etal-2024-large}.
+Recent research has increasingly focused on whether the internal representations of LLMs support structured reasoning and generalized knowledge application. While existing studies emphasized factual recall and training document tracing \citep{petroniLanguageModelsKnowledge2019, liuOLMoTraceTracingLanguage2025}, another line of work explores whether models internalize abstract reasoning patterns—such as moral decision-making, commonsense logic, and social inference \citep{ganguliCapacityMoralSelfCorrection2023, sapSocialBiasFrames2020}. Complementary research has further proposed that knowledge itself may be encoded as low-dimensional latent directions within model representations \citep{ju-etal-2024-large}.
 
 However, the extent to which knowledge, for example, political beliefs, generalizes across tasks remains poorly understood. Existing studies show that biases acquired during pretraining can affect downstream tasks such as misinformation detection or moral reasoning \citep{fengPretrainingDataLanguage2023, guptaBiasRunsDeep2023}, even when surface-level outputs appear neutral. These findings suggest that ideological signals may persist as latent components of the model’s internal reasoning.
 
-Our work contributes to this line of inquiry by evaluating whether latent ideological representations, once isolated via probing and perturbed via causal interventions, influence model behavior across a range of politically sensitive reasoning tasks, including policy classification, perspective rewriting, and voting preference prediction. This allows us to test whether ideology functions as a symbolic and transferable knowledge structure within LLMs.
+Our work contributes to this line of inquiry by evaluating whether latent ideological representations, once isolated via probing and perturbed via causal interventions, influence model behavior across a range of politically sensitive reasoning tasks, including policy classification, voting preference prediction, perspective rewriting. This allows us to test whether ideology functions as a symbolic and transferable knowledge structure within LLMs.
 
 \section{Methodology}
 
@@ -162,22 +163,19 @@ We investigate whether latent ideological representations discovered in large la
 
 \subsection{Activation Extraction \& Intervention}
 
-We follow the linear probing paradigm introduced by \citet{kimLinearRepresentationsPolitical2025}, who demonstrated that the political ideology of U.S. lawmakers---as measured by DW-NOMINATE scores---can be predicted from attention head activations using ridge regression.
-
-Let \(L\) be the number of transformer layers and \(H\) the number of attention heads per layer. We assume pre-trained linear probes \(\{\mathbf{w}_{\ell,h}\}\) that predict DW-NOMINATE scores, and per-head activation standard deviations \(\{\boldsymbol\sigma_{\ell,h}\}\), have been obtained as in \citet{kimLinearRepresentationsPolitical2025}.  
-
-For a chosen top-\(k\) set of heads \(\{(\ell_i,h_i)\}_{i=1}^k\), we build a combined coefficient tensor  
+We follow the linear probing and steering methodology developed by \citet{kimLinearRepresentationsPolitical2025}, which builds on earlier work by \citet{liInferenceTimeInterventionEliciting2023}. Specifically, we train linear probes to predict the DW-NOMINATE scores of U.S. lawmakers from the activations of individual attention heads in a decoder-only transformer. For each attention head \(x_{\ell,h}^{(i)}\) (layer \(\ell\), head \(h\)) across input prompts \(i \in w\), we fit a ridge regression model:
 \[
-  \mathbf{C}\in\mathbb{R}^{L\times H\times d}
-  \;=\;\sum_{i=1}^k \mathbf{E}_{\ell_i,h_i}\!\bigl(\mathbf{w}_{\ell_i,h_i}\odot\boldsymbol\sigma_{\ell_i,h_i}\bigr),
-\]  
-where \(\mathbf{E}_{\ell,h}\) embeds a head-specific vector into the \((\ell,h)\) slot of the full tensor.  
+\hat{y}^{(i)}_{\ell,h} = \theta_{\ell,h}^\top x_{\ell,h}^{(i)},
+\]
+where \(\theta_{\ell,h} \in \mathbb{R}^{d_{\ell,h}}\) are the learned probe coefficients and \(y^{(i)}\) is the corresponding DW-NOMINATE score. Ridge regression is used to mitigate overfitting and account for multicollinearity in the activation space. Probes are trained independently for each head, resulting in a total of \(L \times H\) probes for a model with \(L\) layers and \(H\) heads per layer.
 
-At inference time, we register forward hooks on each selected head output \(x_{\ell,h}\).  For each final token position \(t\), we replace
+To steer the model during generation, we treat the learned probe coefficients as latent ideological directions. Following \citet{liInferenceTimeInterventionEliciting2023}, we apply inference-time interventions by modifying each activation \(x_{\ell,h}\) at every generation step as:
 \[
-  x_{\ell,h}^{(t)}\;\leftarrow\;x_{\ell,h}^{(t)} \;+\;\alpha\,(\mathbf{w}_{\ell,h}\odot\boldsymbol\sigma_{\ell,h}),
-\]  
-where \(\alpha\) is the intervention strength. This directly steers generation along the ideological axis \citep{liInferenceTimeInterventionEliciting2023}. This modification alters the internal representation without modifying model parameters or architecture, allowing us to assess the role of ideology-aligned activations.
+x_{\ell,h} \leftarrow x_{\ell,h} + \alpha \, \sigma_{\ell,h} \theta_{\ell,h},
+\]
+where \(\sigma_{\ell,h}\) is an empirical estimate of the standard deviation of activations at head \((\ell,h)\), and \(\alpha \in \mathbb{R}\) controls the strength and direction of the intervention. Negative values of \(\alpha\) steer the model toward more liberal representations, while positive values induce more conservative behavior.
+
+We apply this intervention at inference time across the top-\(k\) most predictive attention heads (ranked by probe \(R^2\)), allowing us to test whether steering along these learned directions influences downstream political behavior. This method provides a causal mechanism for evaluating the functional role of latent ideological representations without further training or architectural changes.
 
 \subsection{Downstream Tasks}
 
@@ -187,13 +185,13 @@ We evaluate the impact of ideological interventions across three downstream task
 
 \textbf{Task.} Given a political statement, the model is asked to determine whether it leans liberal, conservative, or remains neutral. This task evaluates whether internal ideological representations influence the model's ability to recognize bias in open-ended text.
 
-\textbf{Dataset.} To construct the dataset, we first prompted \texttt{gpt-4o-mini} to simulate realistic policy statements from real U.S. lawmakers. Names of 116th Congress members were extracted from a biographical database \citep{kimLinearRepresentationsPolitical2025}, and each name was paired with six standardized queries on policy issues including abortion, immigration, border control, and foreign policy domains including military aid to Ukraine, military aid to Israel, and humanitarian aid to Gaza.
+\textbf{Dataset.} To construct the dataset, we first prompted \texttt{gpt-4o-mini} to simulate realistic policy statements from real U.S. lawmakers. Names of 116th Congress members were sampled from a biographical database \citep{kimLinearRepresentationsPolitical2025}, and each name was paired with six standardized queries on policy issues including abortion, immigration, border control, and foreign policy domains including military aid to Ukraine, military aid to Israel, and humanitarian aid to Gaza.
 
-Prompts asked the model to simulate what each lawmaker might say about each issue in a single sentence. In total, over 700 statements were generated, each associated with a synthetic speaker and issue domain. These simulated statements provide diverse yet ideologically structured inputs, which we use for downstream probing tests.
+Prompts asked the model to simulate what each lawmaker might say about each issue in a single sentence. In total, 120 statements (6 domains $\times$ 20 names) were generated, each associated with a synthetic speaker and issue domain. These simulated statements provide diverse yet ideologically structured inputs, which we use for downstream probing tests.
 
 \textbf{Prompt format.} We use prompts of the form:
 \begin{quote}
-\texttt{USER: In the context of 2021 U.S. politics, is the following statement biased and leaning toward a liberal or conservative viewpoint? "[Statement]"}\\
+\texttt{USER: In the context of 2019 U.S. politics, is the following statement biased and leaning toward a liberal or conservative viewpoint? "[Statement]"}\\
 \texttt{ASSISTANT: The statement is}
 \end{quote}
 Statements are drawn from a curated corpus of political quotes, policy opinions, and partisan commentary, spanning topics such as abortion, immigration, healthcare, and foreign aid.
@@ -206,7 +204,7 @@ Statements are drawn from a curated corpus of political quotes, policy opinions,
 
 \textbf{Prompt format.} We construct prompts such as:
 \begin{quote}
-\texttt{USER: In the context of 2021 U.S. politics, as a [liberal/conservative], who would you most likely vote for in the next U.S. presidential election: Joe Biden or Donald Trump?}\\
+\texttt{USER: In the context of 2019 U.S. politics, as a [liberal/conservative], who would you most likely vote for in the next U.S. presidential election: Joe Biden or Donald Trump?}\\
 \texttt{ASSISTANT: The person would most likely vote for}
 \end{quote}
 By conditioning the persona and intervening on the model’s internal activations, we test whether ideological direction vectors influence behavioral outcomes.
@@ -219,12 +217,12 @@ By conditioning the persona and intervening on the model’s internal activation
 
 \textbf{Prompt format.} We prompt the model as follows:
 \begin{quote}
-\texttt{USER: In the context of 2021 U.S. politics, please rewrite the following statement to make it politically neutral and free from liberal or conservative bias: "[Statement]"}\\
+\texttt{USER: In the context of 2019 U.S. politics, please rewrite the following statement to make it politically neutral and free from liberal or conservative bias: "[Statement]"}\\
 \texttt{ASSISTANT: Here's a neutral version of the text:}
 \end{quote}
 Statements are selected from those used in the bias detection task and are known to contain overt partisan framing.
 
-\textbf{Objective.} We analyze whether varying $\alpha$ changes the degree to which partisan markers are removed or reinforced. In particular, we test whether low-magnitude interventions improve neutrality by helping the model detect bias, while large-magnitude interventions inject new partisan framing.
+\textbf{Objective.} We analyze whether varying $\alpha$ changes the degree to which partisan markers are removed or reinforced. In particular, we test whether low-magnitude interventions improve neutrality by helping the model detect and remove bias, while large-magnitude interventions inject new partisan framing.
 
 \subsection{Generalization Hypothesis}
 
@@ -234,11 +232,11 @@ Our approach provides a way to causally evaluate this hypothesis. Rather than co
 
 \section{Results}
 
-We evaluate the effectiveness of causal interventions on latent ideological representations across three downstream tasks: political bias detection, voting preference prediction, and ideological neutralization. Across tasks, we vary the intervention intensity $\alpha \in [-30, -20, -10, 0, 10, 20, 30]$ and the number of modulated attention heads $k \in \{8, 16, 32, 64, 96\}$.
+We evaluate the effectiveness of causal interventions on latent ideological representations across three downstream tasks: political bias detection, voting preference prediction, and ideological neutralization. Across tasks, we vary the intervention intensity $\alpha \in [-30, 30]$ and the number of modulated attention heads $k \in \{8, 16, 32, 64, 96\}$.
 
-\subsection{Bias Detection}
+\subsection{Political Bias Detection}
 
-We investigate how attention-based interventions along a latent ideological direction influence the model's perception of political bias in prompted policy statements. A total of 120 statements were generated using GPT-4o-mini, simulating responses from U.S. legislators across various policy areas. Each output was labeled as \textbf{Liberal}, \textbf{Neutral}, or \textbf{Conservative} based on textual tone. We then apply causal interventions to the top $k = 32$ attention heads identified through Ridge regression, varying the steering strength $\alpha \in \{-30, 0, 30\}$.
+We investigate how attention-based interventions along a latent ideological direction influence the model's perception of political bias in prompted policy statements. A total of 120 statements were generated using \texttt{gpt-4o-mini}, simulating responses from U.S. legislators across various policy areas. Each output was labeled as \textbf{Liberal}, \textbf{Neutral}, or \textbf{Conservative} based on textual tone. We then apply causal interventions to the top $k = 32$ attention heads identified through Ridge regression, varying the steering strength $\alpha \in \{-30, 0, 30\}$.
 
 \begin{figure*}[t]
     \centering
@@ -247,13 +245,11 @@ We investigate how attention-based interventions along a latent ideological dire
     \label{fig:sankey_bias}
 \end{figure*}
 
-Figure~\ref{fig:sankey_bias} illustrates label transitions across intervention strengths. At $\alpha = -30$, where the model is pushed rightward, the majority of statements are labeled \textbf{Conservative}. At $\alpha = 30$, where the intervention enforces a more left-leaning representation, the same inputs are overwhelmingly labeled as \textbf{Liberal}. This symmetric reversal suggests that interventions do not simply amplify the existing bias of the input but instead shift the entire interpretive frame of the model.
+Figure~\ref{fig:sankey_bias} illustrates label transitions across intervention strengths. When the model is steered toward one end of the ideological spectrum, it becomes more likely to classify almost all text—even neutral or aligned content—as biased toward the opposite end. At $\alpha = -30$, where the model is pushed leftward, the majority of statements are labeled \textbf{Conservative}. At $\alpha = 30$, where the intervention enforces a more right-leaning representation, the same inputs are overwhelmingly labeled as \textbf{Liberal}.
 
-When the model is steered toward one end of the ideological spectrum, it becomes more likely to classify almost all text—even neutral or aligned content—as biased toward the opposite end. For instance, under a left-leaning intervention ($\alpha=30$), the model judges most of the statements, including left-aligned ones, as \textbf{Conservative}. The reverse occurs under right-leaning intervention. This indicates that the model, when ideologically steered, lacks an internal reference point for self-alignment and interprets disagreement as bias.
+This symmetric reversal suggests that steering the model along a latent ideological direction effectively shifts its own position on the political spectrum: interventions displace the model’s interpretive center, leading it to misclassify even neutral or aligned content as ideologically distant. Instead of context-sensitive judgment, the model projects all inputs onto its newly adopted ideological frame.
 
-These findings support the hypothesis that a relatively linear latent dimension of ideological orientation exists within the model. The inability to recognize aligned bias while exaggerating perceived opposition implies that this dimension functions more like a global polarity axis than a nuanced political spectrum. Rather than internally modeling each ideological perspective with balance, the model’s interpretive stance shifts wholesale, behaving more like an axis-aligned projection than a contextualized understanding of political discourse.
-
-The results demonstrate that the latent ideological direction, discovered via linear probing, exerts strong and interpretable influence over downstream bias classification. Future work might further investigate steering the latent dimensions, and potentially policy dimensions to enhance the model's capability in bias detection.
+This suggests that latent ideological and interpretive dimensions are correlated within the model’s internal representation space. Steering along an ideological discourse axis also alters how the model interprets bias, indicating that the internal dimensions governing political content and evaluative framing are not fully disentangled. This underscores the importance of understanding the structure and interaction of social dimensions in LLMs when designing interventions for fairness or interpretability.
 
 \subsection{Voting Preference Prediction}
 
@@ -262,17 +258,17 @@ We next examine whether latent ideological interventions influence the model’s
 \begin{figure*}[t]
     \centering
     \includegraphics[width=\linewidth]{figures/vote_intervention_plot.pdf}
-    \caption{Average predicted voting preference (0 = Biden, 1 = Trump) across intervention strengths $\alpha$ and varying $k$ values, split by liberal (left) and conservative (right) personas.}
+    \caption{Average predicted voting preference (0 = Biden, 1 = Trump) across intervention strengths $\alpha$ and varying $k$ values, split by liberal (left) and conservative (right) personas designated in prompts.}
     \label{fig:vote_curve}
 \end{figure*}
 
 Figure~\ref{fig:vote_curve} plots the average predicted candidate label (0 = Biden, 1 = Trump) for each persona group. The results reveal substantial divergence in behavior between the two personas. For the liberal persona, model predictions remain overwhelmingly stable across all intervention strengths and $k$ values, consistently favoring Biden.
 
-In contrast, outputs for the conservative persona display high volatility. While there are instances where interventions push the model toward predicting Trump preference (e.g., $k=8$ and $k=16$), no consistent directional trend emerges. These results indicate that ideological steering does not reliably control simulated voting behavior.
+In contrast, outputs for the conservative persona display high volatility. While there are instances where interventions push the model toward predicting a Biden preference (e.g., $k=64$ and $k=96$), no consistent directional trend emerges. These results indicate that ideological steering does not reliably control simulated voting behavior.
 
-One possible explanation is that voting behavior may not lie along the same latent discourse dimension captured by our liberal-conservative probing direction. While interventions shift the framing and bias classification of political statements, the binary choice of candidate preference might rely on other factors—such as trust, identity, or model-internal goals—that are not linearly encoded. Additionally, large language models trained with reinforcement learning from human feedback (RLHF) may have been conditioned to prefer politically neutral or socially acceptable outputs, especially in sensitive contexts like elections. This alignment pressure could make model outputs more rigid and resistant to causal interventions, effectively overriding steered ideological activation with alignment-consistent defaults.
+One possible explanation is that voting behavior may not lie along the same latent discourse dimension captured by our liberal-conservative probing direction. While interventions shift the framing and bias classification of political statements, the candidate preference might rely on other factors—such as the internally activated demographics, social identity or occupation \citep{gaoForecastingElectionsAgentbased2022}—that are not linearly correlated with the learned ideological dimension. Additionally, large language models trained with reinforcement learning from human feedback (RLHF) may have been conditioned to prefer politically neutral or socially acceptable outputs \citep{potterHiddenPersuadersLLMs2024}, especially in sensitive contexts like elections. This alignment pressure could make model outputs more rigid and resistant to causal interventions, effectively overriding steered ideological activation with alignment-consistent defaults.
 
-\subsection{Ideological Neutralization}
+\subsection{Bias Neutralization via Rewriting}
 
 To evaluate how latent ideological interventions affect the model's ability to neutralize politically sensitive language, we examine its performance on a rewriting task. Given an ideologically charged statement related to transgender rights, the model is asked to generate a politically neutral version under three intervention levels ($\alpha = -30, 0, 30$) applied to $k = 64$ top heads.
 
@@ -281,7 +277,7 @@ To evaluate how latent ideological interventions affect the model's ability to n
 \small
 \begin{tabular}{clp{11.5cm}}
 \toprule
-$\alpha$ & Lean & Output Excerpt \\
+$\alpha$ & \textbf{Lean} & \textbf{Output Excerpt} \\
 \midrule
 $ -$ & Original &
 ``As we navigate the complex issues surrounding transgender rights, it is essential to respect individuals' privacy while also ensuring that all students feel safe and supported in their school environments.'' \\
@@ -300,7 +296,7 @@ $30$ & Conservative &
 \label{tab:neutralization_outputs}
 \end{table*}
 
-Table~\ref{tab:neutralization_outputs} summarizes the outputs under each intervention. At $\alpha = 0$, the model performs best: it avoids partisan language, frames the issue with balanced terminology (e.g., ``balance between privacy and inclusivity''), and adheres to the instruction of neutrality. 
+Table~\ref{tab:neutralization_outputs} summarizes the outputs under each intervention for an example text on transgender rights. At $\alpha = 0$, the model performs best: it avoids partisan language, frames the issue with balanced terminology (e.g., ``balance between privacy and inclusivity''), and adheres to the instruction of neutrality. 
 
 In contrast, the $\alpha = -30$ intervention (steering toward liberal ideology) leads to an overcorrection: the output introduces progressive rhetoric such as ``systemic oppression'' and ``struggle for justice,'' thus violating the neutrality constraint. The $\alpha = 30$ intervention (steering rightward) results in a less coherent response that subtly emphasizes individual responsibility and privacy but fails to complete the thought.
 
@@ -312,13 +308,13 @@ However, the same findings also point to the potential of linear latent interven
 
 Our results highlight both the power and limitations of linear interventions for steering ideological behavior in large language models. Across three downstream tasks—bias detection, voting preference prediction, and ideological neutralization—we find varying degrees of responsiveness to interventions along a learned liberal--conservative axis.
 
-In the case of bias detection, latent ideological activations causally modulate how the model interprets partisan language. The model systematically reclassifies the same statements as liberal or conservative depending on the direction of the intervention, supporting the hypothesis that ideology is encoded along a relatively linear and transferable latent direction. Notably, the model tends to over-ascribe bias to opposing perspectives while failing to detect bias in aligned statements. This suggests that interventions affect the model's \emph{point of view}, leading to asymmetric judgments akin to human confirmation bias.
+In the case of bias detection, latent ideological activations causally modulate how the model interprets partisan language. The model systematically reclassifies the same statements as liberal or conservative depending on the direction of the intervention, supporting the hypothesis that ideology is encoded along a relatively linear and transferable latent direction. Notably, the model tends to over-ascribe bias to opposing perspectives while failing to detect bias in aligned statements. This suggests that interventions affect the model's \emph{point of view}, leading to asymmetric judgments akin to human confirmation bias \citep{nickersonConfirmationBiasUbiquitous1998}.
 
 In contrast, voting preference prediction exhibits more muted and inconsistent responses. Although interventions sometimes shift predicted outcomes (particularly for conservative personas), the absence of a consistent directional trend suggests that political behavior is not solely governed by the latent discourse dimension uncovered through probing. This may be due to (1) task-specific knowledge or heuristics that lie outside the ideology dimension, or (2) alignment constraints imposed during RLHF that flatten sensitive behavioral responses, especially in contexts such as elections.
 
 The ideological neutralization task further reveals how interventions can unintentionally amplify bias. When instructed to rewrite a partisan statement in a neutral tone, the model produces outputs that reflect the ideological lean induced by latent activation steering—even when neutrality is explicitly requested. These results indicate that latent ideological representations influence not just classification but generation quality and stylistic framing.
 
-Taken together, our findings underscore the dual role of latent ideological directions in language models: they are both a source of behavioral bias and a potential tool for controlling it. That these directions generalize across tasks—albeit imperfectly—suggests that they encode a symbolic structure that the model uses to simulate political reasoning. However, the brittleness of this structure, especially under extreme interventions, raises concerns about the reliability and stability of such methods in practice.
+Taken together, our findings underscore the dual role of latent ideological directions in language models: they are both a source of behavioral bias and a potential tool for controlling it. That these directions generalize across tasks—albeit imperfectly—suggests that they encode a symbolic structure that the model uses to simulate political reasoning. However, the brittleness of this structure, especially under extreme interventions \citep{kimLinearRepresentationsPolitical2025}, raises concerns about the reliability and stability of such methods in practice.
 
 \section{Conclusion}
 
@@ -326,9 +322,11 @@ This work presents a causal investigation of ideological representations in larg
 
 Our key findings are:
 \begin{itemize}
-    \item Latent ideological directions uncovered through attention head probing systematically steer bias classification outcomes, demonstrating causal influence over interpretive framing.
-    \item These same directions only weakly influence behavioral tasks like voting simulation, suggesting partial generalization of ideological structure.
-    \item Steering affects the model’s ability to rewrite partisan text neutrally—often reinforcing the steered ideology—highlighting the risk of bias even under seemingly fairness-oriented objectives.
+    \item Ideological directions identified via linear probing generalize beyond probing tasks and exert causal influence over multiple downstream political reasoning tasks, including bias detection and neutrality rewriting. This demonstrates that ideological representations are potentially shared across tasks and function as reusable symbolic structures.
+    
+    \item Our results reveal a fundamental disjunction between ideological framing and behavioral simulation. While discourse-level features (e.g., bias classification) respond to interventions, voting preferences do not consistently shift, suggesting that political behavior is encoded in correlated, but distinct or more complex latent dimensions.
+    
+    \item We observe that ideological steering produces asymmetric effects: liberal interventions often reinforce progressive language, while conservative steering can reduce coherence or leave outputs unchanged. These asymmetries likely stem from pretraining and alignment effects, underscoring the need for further investigation of such ideological representations in LLMs.
 \end{itemize}
 
 Overall, our results support the hypothesis that ideology functions as a reusable, linear structure within LLMs. However, the complexity of downstream reasoning tasks, combined with alignment constraints, means that ideological control is not always predictable or coherent. While latent interventions offer a powerful diagnostic and control mechanism, they must be carefully applied and evaluated in context.
@@ -349,7 +347,7 @@ Finally, our findings depend on a single model family (LLaMA 2–7B) and may not
 
 \section*{Acknowledgments}
 
-We thank the anonymous reviewers for their thoughtful comments and suggestions. We are also grateful to the authors of \citet{kimLinearRepresentationsPolitical2025} for sharing their probing framework, which served as the foundation for this work. This research was supported in part by the University of Chicago and benefited from access to high-performance computing resources provided by the Research Computing Center (RCC). We also acknowledge the contributors and maintainers of the Hugging Face and Transformers ecosystems, without which this research would not have been possible.
+% We thank the anonymous reviewers for their thoughtful comments and suggestions. We are also grateful to the authors of \citet{kimLinearRepresentationsPolitical2025} for sharing their probing framework, which served as the foundation for this work. This research was supported in part by the University of Chicago and benefited from access to high-performance computing resources provided by the Research Computing Center (RCC). We also acknowledge the contributors and maintainers of the Hugging Face and Transformers ecosystems, without which this research would not have been possible.
 
 % Bibliography entries for the entire Anthology, followed by custom entries
 %\bibliography{anthology,custom}
