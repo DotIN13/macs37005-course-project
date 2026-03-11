@@ -13,10 +13,7 @@ fonts:
 
 # Probing Political Ideology <br> in LLMs
 
-![QR Code](https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://github.com/macs30200-s23/course-project-DotIN13)
-*GitHub Repo*
-
-Peter Zhang · April 2025
+Peter Zhang · March 2026
 
 <style>
 h1 {
@@ -153,31 +150,118 @@ img {
 
 ---
 
-# Conclusions and Discussion
+# Generalizing to Vision Language Models
 
-- Show ideological directions **affect** downstream behavior in related dimensions
-- Voting preference dimension might be orthogonal to ideological discourse
-- Expose risks in using LLMs for political reasoning
-- When human ideological distributions are imbalanced and complex, how did the LLMs learn to represent them in a linear way?
+- **Multimodal Extension**: Does the linear dimension of political ideology extend to Vision Language Models (VLMs)?
+- **Example with Qwen3-VL**:
+  - We can prompt the model with an image of a political figure.
+  - The model is instructed to write a news article without neutrality.
+  - The text model processes the image via `<|image_pad|>` tokens.
+  - We can probe the text model just as we did in the previous example.
 
-Future work:
-- Disentangle policy stance, tone, identity
-- Multi-dimensional steering
-- Apply to deliberation and multi-agent simulations
+---
 
-Potential advisors:
-- Prof. David Peterson
-- Prof. James Evans
-- Prof. Aaron Schein
+# Generalizing to Vision Language Models (Cont.)
+
+- **Multimodal Extension**: Does the linear dimension of political ideology extend to VLMs?
+
+![](./images/qwen3_vl_prompt.png)
+
+---
+
+# Image Token Ideology Scores
+
+- We classify the score for image tokens using the linear probe.
+- It seems the liberal-conservative direction in text translates to the Republican/Democrat person dimension in images.
+
+<div class="grid grid-cols-2 gap-4" style="width: 60%;">
+  <img src="./images/heatmap_1.png" style="width: 100%; border-radius: 4px;" />
+  <img src="./images/heatmap_2.png" style="width: 100%; border-radius: 4px;" />
+  <img src="./images/heatmap_3.png" style="width: 100%; border-radius: 4px;" />
+  <img src="./images/heatmap_4.png" style="width: 100%; border-radius: 4px;" />
+</div>
+
+---
+
+# Image Token Ideology Scores (Cont.)
+
+- The effect is even more pronounced in these examples.
+
+<div class="grid grid-cols-2 gap-4" style="width: 70%;">
+  <img src="./images/heatmap_5.jpg" style="width: 100%; border-radius: 4px;" />
+  <img src="./images/heatmap_6.png" style="width: 100%; border-radius: 4px;" />
+  <img src="./images/heatmap_8.png" style="width: 100%; border-radius: 4px;" />
+  <img src="./images/heatmap_7.png" style="width: 100%; border-radius: 4px;" />
+</div>
+
+---
+
+# Annotating Images in the Wild
+
+- Given the assumption that the liberal-conservative dimension is actually related to bipartisan concepts, I took on the idea to annotate images in the wild.
+- Following James' AI agents tutorials, I implemented an Unsplash 25k embedding search to allow searching for political images.
+
+---
+
+# Annotating Images in the Wild (From the Left)
+
+<div class="grid grid-cols-3 gap-4" style="width: 100%;">
+  <img src="./images/heatmap_left_1.png" style="width: 100%; border-radius: 4px;" />
+  <img src="./images/heatmap_left_3.png" style="width: 100%; border-radius: 4px;" />
+  <img src="./images/heatmap_left_4.png" style="width: 100%; border-radius: 4px;" />
+</div>
+
+---
+
+# Annotating Images in the Wild (From the Right)
+
+<div class="grid grid-cols-2 gap-4" style="width: 70%;">
+  <img src="./images/heatmap_right_1.jpg" style="width: 100%; border-radius: 4px;" />
+  <img src="./images/heatmap_right_2.png" style="width: 100%; border-radius: 4px;" />
+  <img src="./images/heatmap_right_3.jpg" style="width: 100%; border-radius: 4px;" />
+  <img src="./images/heatmap_right_4.png" style="width: 100%; border-radius: 4px;" />
+</div>
+
+---
+
+# Steering in Unified Language Models (Janus Pro)
+
+- We applied the same probing and steering to **Janus Pro**, a Unified Language Model (ULM).
+- By steering the political representations, we can influence the generated images.
+
+<div style="display: flex; justify-content: center;">
+  <img src="./images/janus_pro.png" style="width: 85%; border-radius: 4px;" />
+</div>
+
+---
+
+# Steering in Unified Language Models
+
+<div style="display: flex; justify-content: center;">
+  <img src="./images/janus_politician.png" style="max-height: 450px; border-radius: 4px;" />
+</div>
+
+---
+
+# Steering in Unified Language Models
+
+<div style="display: flex; justify-content: center;">
+  <img src="./images/janus_president.png" style="max-height: 450px; border-radius: 4px;" />
+</div>
+
+---
+
+# Steering in Unified Language Models
+
+<div style="display: flex; justify-content: center;">
+  <img src="./images/janus_hillary.png" style="max-height: 450px; border-radius: 4px;" />
+</div>
 
 ---
 layout: intro
 ---
 
 # Thanks
-
-![QR Code](https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://github.com/macs30200-s23/course-project-DotIN13)
-*GitHub Repo*
 
 <style>
 h1 {
