@@ -6,18 +6,18 @@ theme: apple-basic
 layout: intro
 fonts:
   # basically the text
-  sans: Inter
+  sans: Palatino Linotype
   # for code blocks, inline code, etc.
   mono: Fira Code
 ---
 
-# Probing Political Ideology <br> in LLMs
+# Probing Political Ideology <br> in LLMs <br> <span style="font-size: 2.5rem; color: #888">(And across Modalities)</span>
 
 Peter Zhang · March 2026
 
 <style>
 h1 {
-  margin-bottom: 4rem !important;
+  margin-bottom: 5rem !important;
 }
 </style>
 
@@ -258,13 +258,40 @@ img {
 </div>
 
 ---
+
+# Future Work
+
+<style>
+  li {
+    margin-bottom: 1rem;
+  }
+</style>
+
+1. **Facial Feature Analysis**:
+
+    Can we identify faces in images using YOLO, classify the patches with the ideological probe, and discover what constitutes a "general liberal face" versus a "general conservative face"?
+
+2. **Object Correlation in the Wild**:
+
+    Investigate what objects correlate with liberal/conservative ideologies in real-world images (e.g., using Unsplash data), and what are the validations?
+
+3. **Bias in Advanced Generative Models**:
+
+    Port the image generation steering to better diffusion models and analyze potential biases. For example, when steered towards a liberal ideology, do the generated populations become more diverse?
+
+---
 layout: intro
 ---
 
 # Thanks
 
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; margin-top: 1rem;">
+  <img src="./images/paper_qr.png" style="width: 250px; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);" alt="Paper QR Code" />
+  <div style="margin-top: 1rem; color: #888; font-size: 1.1rem;">Scan to read the paper (written before we crossed modalities)</div>
+</div>
+
 <style>
 h1 {
-  margin-bottom: 4rem !important;
+  margin-bottom: 1rem !important;
 }
 </style>

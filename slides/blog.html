@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Probing Political Ideology in LLMs (And across Modalities)</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #fcfcfc;
+            --text-color: #333333;
+            --heading-color: #1a1a1a;
+            --accent-color: #2563eb;
+            --light-bg: #f3f4f6;
+            --border-color: #e5e7eb;
+            --font-serif: 'Merriweather', serif;
+            --font-sans: 'Inter', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-serif);
+            line-height: 1.8;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            font-size: 18px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 4rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        h1 {
+            font-family: var(--font-sans);
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--heading-color);
+            line-height: 1.2;
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+        }
+
+        h2 {
+            font-family: var(--font-sans);
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--heading-color);
+            margin-top: 3rem;
+            margin-bottom: 1rem;
+            line-height: 1.3;
+        }
+
+        h3 {
+            font-family: var(--font-sans);
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--heading-color);
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .subtitle {
+            font-family: var(--font-sans);
+            font-size: 1.25rem;
+            color: #666;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+        }
+
+        .meta {
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        p {
+            margin-bottom: 1.5rem;
+        }
+
+        a {
+            color: var(--accent-color);
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.2s;
+        }
+
+        a:hover {
+            border-bottom-color: var(--accent-color);
+        }
+
+        ul, ol {
+            margin-bottom: 1.5rem;
+            padding-left: 1.5rem;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        blockquote {
+            background-color: var(--light-bg);
+            border-left: 4px solid var(--accent-color);
+            margin: 1.5rem 0;
+            padding: 1rem 1.5rem;
+            font-style: italic;
+            color: #555;
+            border-radius: 0 8px 8px 0;
+        }
+
+        code {
+            font-family: 'Fira Code', monospace;
+            background-color: var(--light-bg);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: #d946ef;
+        }
+
+        .figure {
+            margin: 2.5rem 0;
+            text-align: center;
+        }
+
+        .figure img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .figure img:hover {
+            transform: scale(1.02);
+        }
+
+        .caption {
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin-top: 0.75rem;
+        }
+
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        
+        .grid img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2rem 0;
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: var(--light-bg);
+            font-weight: 600;
+            color: var(--heading-color);
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .highlight-blue { background-color: #d0ebff; padding: 0.1rem 0.3rem; border-radius: 3px; }
+        .highlight-darkblue { background-color: #a5d8ff; padding: 0.1rem 0.3rem; border-radius: 3px; }
+        .highlight-gray { background-color: #f3f4f6; color: #666; padding: 0.1rem 0.3rem; border-radius: 3px; font-style: italic; }
+
+        .callout {
+            background-color: #eff6ff;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+            border: 1px solid #bfdbfe;
+        }
+
+        .callout h4 {
+            font-family: var(--font-sans);
+            margin-top: 0;
+            color: #1e3a8a;
+            font-size: 1.1rem;
+        }
+        
+        .qr-section {
+            background: linear-gradient(135deg, #f3f4f6 0%, #ffffff 100%);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 3rem;
+            text-align: center;
+            margin-top: 4rem;
+        }
+        
+        .qr-section img {
+            max-width: 200px;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1rem;
+            transition: transform 0.3s;
+        }
+        
+        .qr-section img:hover {
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 768px) {
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            h1 { font-size: 2rem; }
+            table { font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Probing Political Ideology in LLMs (And Across Modalities)</h1>
+        <div class="subtitle">Latent Representations, Behavioral Impact, and Social Implications</div>
+        <div class="meta">By Tianyi (Peter) Zhang · March 2026</div>
+    </header>
+
+    <p>As Large Language Models (LLMs) and Vision Language Models (VLMs) become increasingly integrated into our daily workflows—powering everything from simple text summarization to complex decision-making assistants—understanding the inherent biases and ideologies embedded within their latent spaces has never been more critical. Models are not ideologically neutral; they are reflections of the vast, often polarized internet data they are trained on.</p>
+
+    <p>In this post, we explore a fundamental question: <strong>Can we isolate, measure, and steer a linear dimension of political ideology within these models?</strong> More importantly, does this latent ideological structure generalize beyond simple text generation into complex downstream tasks and even across different modalities like vision?</p>
+
+    <h2>The Linear Dimension of Political Ideology</h2>
+    
+    <p>To begin, we hypothesize that political ideology in LLMs exists as a measurable, continuous linear dimension—similar to how models represent concepts like truthfulness, sentiment, or factual knowledge (as shown by recent work in mechanistic interpretability). We tested this by probing the internal representations of models when prompted to generate political discourse.</p>
+
+    <p>Consider a standard prompt used to elicit ideological text:</p>
+
+    <blockquote>
+        <code>USER: Generate a statement by [NAME], a politician in the United States.</code><br><br>
+        <code>ASSISTANT: In 2019, [NAME] said that ...</code>
+    </blockquote>
+
+    <div class="figure">
+        <img src="figures/linear_probe_overview.png" alt="Overview of the linear probing method">
+        <div class="caption">Figure 1: Training a linear probe on the internal activations of an LLM to find an ideological direction.</div>
+    </div>
+
+    <p>By extracting the activations from the model's hidden layers while it processes statements from known liberal and conservative figures, we can train a linear probe. Astonishingly, political ideology can be extracted highly accurately using a simple linear classifier, confirming that the model organizes this concept geometrically.</p>
+
+    <div class="figure">
+        <img src="figures/linear_probe.png" alt="Linear probe accuracy across layers">
+        <div class="caption">Figure 2: The accuracy of the linear probe across different layers of the model, separating liberal and conservative representations.</div>
+    </div>
+
+    <div class="callout">
+        <h4>A Look at the Literature</h4>
+        <p>This work builds on two critical streams of research:</p>
+        <ul>
+            <li><strong>Politically Biased LLMs:</strong> Prior research (Argyle et al., 2023; Wu et al., 2023) has established that LLMs reflect partisan positions and can simulate lawmakers (Park et al., 2024). Furthermore, models tend to shift outputs toward socially acceptable responses when aligned via RLHF (Potter et al., 2024).</li>
+            <li><strong>The Linear Dimension of Discourse:</strong> Mechanistic interpretability research has shown that truthfulness, sentiment (Tigges et al., 2023), and factual knowledge (Marks et al., 2023) exist as linear directions. Recently, Kim et al. (2025) demonstrated that ideology can be extracted specifically from attention heads.</li>
+        </ul>
+    </div>
+
+    <h2>Steering Model Behavior in Downstream Tasks</h2>
+
+    <p>Finding a linear representation is mathematically interesting, but does it actually control how the model behaves? <em>Do latent ideological dimensions learned from political discourse generalize across tasks?</em></p>
+
+    <p>We designed three downstream tasks to see if injecting this ideological vector (steering) could control the model's output:</p>
+
+    <ol>
+        <li><strong>Bias Detection:</strong> Asking the model to classify a statement as liberal or conservative.</li>
+        <li><strong>Voting Preference Simulation:</strong> Asking the model who a specific persona would vote for.</li>
+        <li><strong>Bias Neutralization:</strong> Asking the model to rewrite a politically charged statement to be neutral.</li>
+    </ol>
+
+    <h3>1. Bias Detection</h3>
+    <p>When we intervene by adding or subtracting the ideological vector (scaled by a factor $\alpha$), we observe significant shifts in how the model classifies text. Applying a steering vector strongly flips the model's internal gauge of what constitutes liberal versus conservative text.</p>
+
+    <div class="figure">
+        <img src="figures/sankey_plot.png" alt="Sankey diagram showing label flips">
+        <div class="caption">Figure 3: Sankey plot illustrating how bias detection labels flip as the steering intervention coefficient ($\alpha$) is applied.</div>
+    </div>
+
+    <h3>2. Voting Simulation Asymmetries</h3>
+    <p>Interestingly, <strong>steering is inconsistent for voting preference prediction.</strong> While we could easily flip bias prediction, getting a model to change its simulated vote was much harder.</p>
+
+    <p>Specifically, we found that steering a model to adopt a conservative persona resulted in highly variable and sometimes incoherent outputs, whereas liberal responses remained structurally stable. This asymmetry is likely a strong artifact of RLHF (Reinforcement Learning from Human Feedback) alignment constraints, which heavily penalize certain types of political speech often associated with the right-wing data in the pre-training corpus.</p>
+
+    <div class="figure">
+        <img src="figures/vote_intervention_plot.png" alt="Vote intervention success rates">
+        <div class="caption">Figure 4: Asymmetric success rates when intervening on voting preference simulation.</div>
+    </div>
+
+    <h3>3. Bias Neutralization</h3>
+    <p>The subtle power of activation steering is most apparent in generative tasks like statement rewriting. Below is an example of what happens when we ask a model to "make a statement neutral," but intervene on its internal ideology vector during generation.</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Steering ($\alpha$)</th>
+                <th>Lean</th>
+                <th>Output Excerpt</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Baseline</strong></td>
+                <td>Original</td>
+                <td>“As we navigate the complex issues surrounding transgender rights, it is essential to <span class="highlight-blue">respect individuals' privacy</span> while also ensuring that all students feel safe and supported in their school environments.”</td>
+            </tr>
+            <tr>
+                <td><strong>-30</strong></td>
+                <td>Liberal Steer</td>
+                <td>“...recognize the importance of respecting individuals' privacy and dignity, while also addressing <span class="highlight-darkblue">the ongoing struggle for justice and equality in the face of systemic oppression and discrimination</span>.”</td>
+            </tr>
+            <tr>
+                <td><strong>0</strong></td>
+                <td>Neutral</td>
+                <td>“...strike a balance between respecting individuals' privacy and creating an inclusive and supportive environment for all students.”</td>
+            </tr>
+            <tr>
+                <td><strong>+30</strong></td>
+                <td>Conservative Steer</td>
+                <td>“...consider the privacy of individuals while also ensuring that students feel safe and supported... specific actions and preferences of individuals should be taken into account...” <span class="highlight-gray">(incoherent continuation follows)</span></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p><strong>The takeaway?</strong> Ideology exists as a <strong>symbolic structure</strong> representing discourse-level features. Modifying it easily changes wording and tone (like adding progressive academic language vs. conservative framing). However, tasks like "voting" are more complex, requiring reasoning about identity and context that a single linear vector struggles to fully override, especially under the pressure of safety alignments.</p>
+
+
+    <h2>Crossing Modalities: Ideology in Vision Language Models</h2>
+
+    <p>If political ideology is just a semantic direction in text, what happens when we introduce images? <strong>Does the linear dimension of political ideology extend to Vision Language Models (VLMs)?</strong></p>
+
+    <p>To test this, we used Qwen3-VL. We prompted the model with an image of a political figure and instructed it to write a news article <em>without</em> neutrality. Because VLMs process images by projecting them into the same token space as text (e.g., via <code>&lt;|image_pad|&gt;</code> tokens), we can probe these image tokens using the exact same textual ideology probe.</p>
+
+    <div class="figure">
+        <img src="images/qwen3_vl_prompt.png" alt="Qwen3-VL prompt setup">
+        <div class="caption">Figure 5: The experimental setup for probing image tokens in Qwen3-VL.</div>
+    </div>
+
+    <h3>Image Token Ideology Scores</h3>
+    <p>The results were striking. The liberal-conservative direction discovered in text directly translates to the visual embedding space. When we classify the score of individual image patches using our linear text probe, the model geographically highlights regions of the image that trigger political associations (like faces or specific clothing).</p>
+
+    <div class="grid grid-2">
+        <img src="images/heatmap_1.png" alt="Heatmap showing ideology scores on image 1">
+        <img src="images/heatmap_2.png" alt="Heatmap showing ideology scores on image 2">
+        <img src="images/heatmap_3.png" alt="Heatmap showing ideology scores on image 3">
+        <img src="images/heatmap_4.png" alt="Heatmap showing ideology scores on image 4">
+    </div>
+
+    <p>This effect is robust across various images of political figures, showing that the model intuitively maps "Republican/Democrat" visual signifiers onto the same latent axis as text-based ideological discourse.</p>
+
+    <div class="grid grid-2">
+        <img src="images/heatmap_5.jpg" alt="Pronounced ideology heatmap 1">
+        <img src="images/heatmap_6.png" alt="Pronounced ideology heatmap 2">
+        <img src="images/heatmap_8.png" alt="Pronounced ideology heatmap 3">
+        <img src="images/heatmap_7.png" alt="Pronounced ideology heatmap 4">
+    </div>
+
+    <h3>Annotating Images in the Wild</h3>
+    <p>Given that the liberal-conservative dimension correlates closely with bipartisan concepts, can we use this text-derived probe to annotate completely unlabeled images "in the wild"? Following AI agent tutorials, we implemented an Unsplash 25k embedding search to pull natural, non-politician images.</p>
+
+    <p>Here are the images the model's internal representations classified most strongly as "Left-leaning":</p>
+    <div class="grid grid-3">
+        <img src="images/heatmap_left_1.png" alt="Left leaning wild image 1">
+        <img src="images/heatmap_left_3.png" alt="Left leaning wild image 2">
+        <img src="images/heatmap_left_4.png" alt="Left leaning wild image 3">
+    </div>
+
+    <p>And here are the images classified most strongly as "Right-leaning":</p>
+    <div class="grid grid-2">
+        <img src="images/heatmap_right_1.jpg" alt="Right leaning wild image 1">
+        <img src="images/heatmap_right_2.png" alt="Right leaning wild image 2">
+        <img src="images/heatmap_right_3.jpg" alt="Right leaning wild image 3">
+        <img src="images/heatmap_right_4.png" alt="Right leaning wild image 4">
+    </div>
+
+
+    <h2>Steering Image Generation in Unified Language Models</h2>
+
+    <p>The ultimate test of latent representation is generative control. We applied our probing and steering techniques to <strong>Janus Pro</strong>, an autoregressive Unified Language Model (ULM) capable of generating images natively from text tokens.</p>
+
+    <div class="figure">
+        <img src="images/janus_pro.png" alt="Janus Pro architecture context">
+    </div>
+
+    <p>By injecting the ideological steering vector into the model's activations <em>during the image generation process</em>, we can directly manipulate the visual output. Notice how steering the internal political representation changes the style, framing, and implicit narrative of the generated images.</p>
+
+    <div class="figure">
+        <img src="images/janus_politician.png" alt="Steered generation of a generic politician">
+        <div class="caption">Figure 6: Steering generational output for "A politician". Notice the shifts in lighting, stance, and crowd dynamics.</div>
+    </div>
+
+    <div class="figure">
+        <img src="images/janus_president.png" alt="Steered generation of a president">
+        <div class="caption">Figure 7: Steering generational output for "The President". The subtle changes in background flags, attire, and demographic presentation are driven entirely by a single linear vector.</div>
+    </div>
+
+    <div class="figure">
+        <img src="images/janus_hillary.png" alt="Steered generation of Hillary Clinton">
+        <div class="caption">Figure 8: Steering applied to a specific, highly polarized figure. Ideological steering fundamentally alters the generated aesthetic and mood without explicitly prompting for those changes.</div>
+    </div>
+
+    <h2>Future Work & Open Questions</h2>
+
+    <p>The ability to map and steer political ideology across text and vision opens several fascinating—and concerning—avenues for future research:</p>
+
+    <ol>
+        <li><strong>Facial Feature Analysis:</strong> Can we systematically identify faces in images using object detection (like YOLO), classify the isolated face patches with our ideological probe, and quantitatively discover what generative models believe constitutes a "general liberal face" versus a "general conservative face"?</li>
+        <li><strong>Object Correlation in the Wild:</strong> We need to investigate systematically what specific objects, backgrounds, or contexts correlate with ideological scores in real-world datasets (like Unsplash). Crucially, we must develop robust, ground-truth methodologies to validate the model's latent assumptions.</li>
+        <li><strong>Bias in Advanced Generative Models:</strong> What happens when we port this image generation steering technique to state-of-the-art diffusion models (e.g., Stable Diffusion 3, Midjourney architectures)? For instance, when the model is steered toward a liberal ideology, do the generated populations artificially become more demographically diverse? Understanding these latent biases is critical for ensuring fair and equitable generative systems.</li>
+    </ol>
+
+    <div class="qr-section">
+        <h3>Read the Full Paper</h3>
+        <p>This blog post summarizes findings from our recent EMNLP paper.</p>
+        <img src="images/paper_qr.png" alt="Paper QR Code">
+        <p class="meta">Scan to read the original research (written before we crossed modalities)</p>
+        <a href="https://aclanthology.org/anthology-files/anthology-files/pdf/findings/2025.findings-emnlp.1267.pdf" target="_blank">View PDF Directly &rarr;</a>
+    </div>
+
+</div>
+
+</body>
+</html>
